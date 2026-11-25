@@ -3,10 +3,9 @@ import { hostawayRequest } from "@/lib/hostaway/client";
 import { getHostawayListingCalendar } from "@/lib/hostaway/calendar";
 import { getHostawayPriceDetails } from "@/lib/hostaway/pricing";
 import { bookingNightlyPrice } from "@/lib/hostaway/pricing-request";
+import { listingIds } from "./listings";
 import { MAX_BOOKING_GUESTS, addDays, bookingCapacityMessage, isDate, isStay, matchingCandidate, nightCount, parseDraft, propertyToday, stayProblem, type BookingCandidate, type BookingDay, type BookingDraft, type BookingQuote, type StayKey } from "./booking-rules";
 
-// Only these active Creekside listings can be requested through public routes.
-const listingIds: Record<StayKey, readonly string[]> = { "full-house": ["632958", "634226"], "suite-a": ["630972"], "suite-b": ["629965"] };
 type Listing = { personCapacity: number; minNights: number; currencyCode: string; bookingEngineMarkup?: number | null };
 const flag = (value: unknown) => value === true || value === 1 || value === "1";
 
@@ -49,7 +48,7 @@ export async function quoteStay(draft: BookingDraft & { from: string; to: string
 }
 export function bookingDestination(id: string, draft: BookingDraft & { from: string; to: string }) {
   if (!listingIds[draft.stay].includes(id)) throw new Error("Invalid listing");
-  const url = new URL(`https://canmoreholidayrental.holidayfuture.com/listings/${id}`);
+  const url = new URL(`https://canmoreholidayrental.holidayfuture.com/checkout/${id}`);
   url.searchParams.set("start", draft.from);
   url.searchParams.set("end", draft.to);
   url.searchParams.set("numberOfGuests", String(draft.guests));
