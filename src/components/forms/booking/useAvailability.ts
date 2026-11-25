@@ -26,3 +26,13 @@ function useBookingRequest<T>(url: string | undefined, body?: string) {
 }
 export function useCalendar(url?: string) { return useBookingRequest<BookingCalendar>(url); }
 export function useQuote(draft?: BookingDraft) { return useBookingRequest<BookingQuote>(draft ? "/api/booking/quote" : undefined, draft ? JSON.stringify(draft) : undefined); }
+
+export function useSelectionQuote(draft: BookingDraft, active: boolean, problem?: string, capacity?: number) {
+  const tooManyGuests = capacity !== undefined && draft.guests > capacity;
+  const quote = useQuote(active && draft.from && draft.to && !tooManyGuests && !problem ? draft : undefined);
+  const checkout = draft.from && draft.to
+    ? `/api/booking/checkout?${new URLSearchParams({ stay: draft.stay, from: draft.from, to: draft.to, guests: String(draft.guests) })}`
+    : undefined;
+
+  return { quote, checkout, tooManyGuests };
+}

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, bookingRangeProblem, isBookingDateDisabled, nightCount, propertyToday, selectBookingDate } from "@/lib/creekside/booking-rules";
 import { useBookingDrawer } from "./BookingProvider";
 import { useCalendar } from "./useAvailability";
 import { dateKey, localDate } from "./booking-format";
 
 // Calendar selections and typed bar dates share the same saved draft.
-export function useBookingCalendar(active: boolean) {
+export function useBookingCalendar(active: boolean, singleMonth = false) {
   const { draft, step, update, setStep } = useBookingDrawer();
   const editingCheckIn = step === "edit-arrival";
   const today = propertyToday();
@@ -15,15 +15,23 @@ export function useBookingCalendar(active: boolean) {
   const [months, setMonths] = useState(1);
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<{ date: string; source: "pointer" | "keyboard" }>();
+  const monthInitialized = useRef(!!draft.from);
   useEffect(() => {
+    if (singleMonth) return;
     const media = matchMedia("(min-width: 768px)");
     const sync = () => setMonths(media.matches ? 2 : 1);
     sync(); media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, []);
+  }, [singleMonth]);
   useEffect(() => {
     if (active) { setMonth(localDate(draft.from && draft.from >= today ? draft.from : today)); setMessage(""); setPreview(undefined); }
   }, [active]); // Opening resets navigation; selecting dates does not.
+  useEffect(() => {
+    if (singleMonth && draft.from && !monthInitialized.current) {
+      monthInitialized.current = true;
+      setMonth(localDate(draft.from >= today ? draft.from : today));
+    }
+  }, [draft.from, singleMonth, today]);
   const monthStart = dateKey(new Date(month.getFullYear(), month.getMonth(), 1, 12));
   const from = draft.from && draft.from < monthStart && nightCount(draft.from, monthStart) < 30 ? draft.from : monthStart;
   const last = addDays(today, 730);

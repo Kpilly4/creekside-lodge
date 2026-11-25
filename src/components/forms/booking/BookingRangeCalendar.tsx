@@ -4,12 +4,14 @@ import { createContext, useContext, useId, type ComponentProps } from "react";
 import type { DayButton } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import { bookingMoney, dateKey, dateLabel, localDate } from "./booking-format";
 import { useBookingDrawer } from "./BookingProvider";
 import type { useBookingCalendar } from "./useBookingCalendar";
 
 type BookingRangeCalendarProps = {
   controller: ReturnType<typeof useBookingCalendar>;
+  className?: string;
 };
 
 const CalendarRates = createContext<ReadonlyMap<string, number> | null>(null);
@@ -35,7 +37,7 @@ function PricedCalendarDay(props: ComponentProps<typeof DayButton>) {
   </CalendarDayButton>;
 }
 
-export function BookingRangeCalendar({ controller }: BookingRangeCalendarProps) {
+export function BookingRangeCalendar({ controller, className }: BookingRangeCalendarProps) {
   const { draft } = useBookingDrawer();
   const instructionsId = useId();
   const { request, rates, editingCheckIn, previewRange, setPreview } = controller;
@@ -86,7 +88,7 @@ export function BookingRangeCalendar({ controller }: BookingRangeCalendarProps) 
         },
       }}
       modifiersClassNames={{ unavailable: "booking-date-unavailable", preview_night: "booking-date-preview", preview_endpoint: "booking-date-preview" }}
-      className="booking-calendar mx-auto w-full max-w-[22.4rem] bg-transparent p-0 md:max-w-[46.8rem]"
+      className={cn("booking-calendar mx-auto w-full max-w-[22.4rem] bg-transparent p-0 md:max-w-[46.8rem]", className)}
       classNames={{ months: "relative flex w-full flex-col gap-8 md:flex-row", month: "flex min-w-0 flex-1 flex-col gap-0", day: "group/day relative w-full p-0 text-center", disabled: "text-muted-foreground opacity-40", today: "booking-calendar-today", month_caption: "flex h-10 items-center justify-center", caption_label: "text-[0.8rem] font-medium text-muted-foreground", week: "mt-1 flex w-full" }}
     /></CalendarRates.Provider></div>}
   </>;
