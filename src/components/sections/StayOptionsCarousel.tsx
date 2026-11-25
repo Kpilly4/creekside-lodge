@@ -74,12 +74,12 @@ export function StayOptionsCarousel({ options }: { options: readonly [StayOption
                 <p className="mt-3 flex-1 text-base leading-8 text-muted-foreground">{option.description}</p>
                 {option.accessNote && <p className="mt-2 text-xs italic leading-5 text-muted-foreground">* {option.accessNote}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <BookingReserveButton stay={option.value} className={`classic-button ${actionClass}`}>
-                    Check Availability
-                  </BookingReserveButton>
-                  <Button asChild variant="outline" className={`${actionClass} gap-3 border-border bg-transparent font-normal text-foreground hover:bg-primary hover:text-primary-foreground`}>
+                  <Button asChild className={`classic-button ${actionClass} gap-3`}>
                     <Link href={`/stays/${option.value}`}>View {option.name}<ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} /></Link>
                   </Button>
+                  <BookingReserveButton stay={option.value} variant="outline" className={`${actionClass} border-border bg-transparent font-normal`}>
+                    Check Availability
+                  </BookingReserveButton>
                 </div>
               </TabsContent>
             ))}

@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { BookingDateField } from "@/components/forms/BookingDateField";
 import { BookingProvider, useBookingDrawer } from "@/components/forms/booking/BookingProvider";
@@ -144,7 +145,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
           ))}
         </nav>
         {palette === "original" ? <div className="flex items-center gap-2">
-          <BookingReserveButton badge className={cn(button, "max-sm:px-4")}>Reserve</BookingReserveButton>
+          <BookingReserveButton badge className={cn(button, "max-sm:px-4")}>Book</BookingReserveButton>
           <ClassicMobileNavigation />
         </div> : <a href="#reserve" className={button}>Reserve</a>}
       </header>
@@ -304,7 +305,14 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
               with mountain views. Come evening, fire up the grill and pull up a chair by the fire
               pit on the stone patio beneath the evergreens.
             </p>
-            {palette === "original" ? <BookingReserveButton stay="full-house" className={`${button} mt-8 rounded-sm motion-reduce:transition-none`}>Reserve Full House</BookingReserveButton> : <Button asChild className={`${button} mt-8 rounded-sm motion-reduce:transition-none`}>
+            {palette === "original" ? <div className="mt-8 grid w-fit grid-cols-1 gap-3 min-[320px]:grid-cols-2">
+              <Button asChild variant="outline" className="h-12 rounded-sm border-border bg-transparent px-4 font-normal shadow-none">
+                <Link href="/stays/full-house">View Full House</Link>
+              </Button>
+              <Button asChild variant="outline" className="h-12 rounded-sm border-border bg-transparent px-4 font-normal shadow-none">
+                <Link href="/stays/suite-b">View Suite B</Link>
+              </Button>
+            </div> : <Button asChild className={`${button} mt-8 rounded-sm motion-reduce:transition-none`}>
               <a href="#reserve" onClick={() => setAccommodation("full-house")}>
                 Reserve Full House
               </a>
@@ -327,7 +335,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
                         <Check
                           aria-hidden="true"
                           strokeWidth={1.5}
-                          className={`mt-1 size-4 ${palette === "original" ? "text-[#008000]" : "text-primary"}`}
+                          className={`mt-1 size-4 ${palette === "original" ? "text-(--checkmark-color)" : "text-primary"}`}
                         />
                         {item}
                       </li>
@@ -353,11 +361,20 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
         </section>
       </main>
 
-      <footer className="page-gutter flex flex-col gap-3 bg-footer py-8 text-footer-foreground sm:flex-row sm:items-center sm:justify-between">
+      <footer className="classic-home-footer page-gutter flex flex-col gap-2 bg-footer py-4 text-footer-foreground sm:flex-row sm:items-center sm:justify-between">
         <p className="eyebrow">{lodge.name}</p>
-        <p className="text-xs tracking-wide text-footer-foreground/75">
-          Licences {lodge.licences.join(" and ")}
-        </p>
+        <nav aria-label="Lodging Options">
+          <ul className="flex flex-wrap items-center gap-x-3 text-sm">
+            {lodgingLinks.map(([href, label], index) => (
+              <li key={href} className="flex items-center gap-3">
+                {index > 0 && <span aria-hidden="true" className="text-footer-foreground/50">|</span>}
+                <Link href={href} className="inline-block py-2 underline-offset-4 hover:underline">
+                  {label === "Full House" ? "The Full House" : label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </footer>
     </div>
   );

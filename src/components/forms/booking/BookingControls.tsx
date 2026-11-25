@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { useBookingDrawer } from "./BookingProvider";
 import { parseTypedBookingDate } from "./booking-format";
 import { BookingDateEntry } from "./BookingDateEntry";
-export function BookingReserveButton({ children, className, stay, badge = false }: { children: ReactNode; className?: string; stay?: StayKey; badge?: boolean }) {
+export function BookingReserveButton({ children, className, stay, badge = false, variant }: { children: ReactNode; className?: string; stay?: StayKey; badge?: boolean; variant?: "default" | "outline" }) {
   const { saved, openDrawer } = useBookingDrawer();
-  return <Button type="button" className={cn("relative rounded-sm", className)} onClick={() => openDrawer("arrival", stay)}>
+  return <Button type="button" variant={variant} className={cn("relative rounded-sm", className)} onClick={() => openDrawer("arrival", stay)}>
     {children}
     {badge && saved && <><span aria-hidden="true" className="pointer-events-none absolute top-px right-px size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#df853d] ring-2 ring-background" /><span className="sr-only"> — saved booking selections</span></>}
   </Button>;
