@@ -1,4 +1,4 @@
-import { Fraunces, Hanken_Grotesk, Italiana, Open_Sans } from "next/font/google";
+import { Fraunces, Hanken_Grotesk, Italiana, Open_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 
 // Atelier: a thin classical display face over a plain humanist sans.
 export const italiana = Italiana({
@@ -26,6 +26,19 @@ export const hanken = Hanken_Grotesk({
   display: "swap",
 });
 
-export const protoFontVariables = [italiana, openSans, fraunces, hanken]
+// Classic: a substantial traditional serif with a quiet supporting sans.
+export const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
+  display: "swap",
+});
+export const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-source-sans",
+  display: "swap",
+});
+
+export const protoFontVariables = [italiana, openSans, fraunces, hanken, sourceSerif, sourceSans]
   .map((font) => font.variable)
   .join(" ");
