@@ -3,15 +3,23 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Atelier } from "./Atelier";
 import { Classic } from "./Classic";
+import { ClassicV2 } from "./ClassicV2";
 import { Planner } from "./Planner";
 
 const variants = [
   { name: "Atelier", Component: Atelier },
   { name: "Classic", Component: Classic },
   { name: "Planner", Component: Planner },
+  { name: "Classic-v2", Component: ClassicV2 },
 ];
 
-export function Harness({ initial }: { initial: number }) {
+export function Harness({
+  initial,
+  initialAccommodation = "full-house",
+}: {
+  initial: number;
+  initialAccommodation?: string;
+}) {
   const [current, setCurrent] = useState(initial);
   const [ready, setReady] = useState(false);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -50,7 +58,7 @@ export function Harness({ initial }: { initial: number }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable) return;
+      if (target.closest('input, textarea, select, [role="combobox"], [role="listbox"]') || target.isContentEditable) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const num = Number.parseInt(event.key, 10);
       if (num >= 1 && num <= variants.length) setActive(num - 1);
@@ -66,7 +74,11 @@ export function Harness({ initial }: { initial: number }) {
 
   return (
     <>
-      <Component key={current} />
+      {Component === Classic ? (
+        <Classic key={current} initialAccommodation={initialAccommodation} />
+      ) : (
+        <Component key={current} />
+      )}
       <nav
         className="proto-picker"
         aria-label="Prototype variants"

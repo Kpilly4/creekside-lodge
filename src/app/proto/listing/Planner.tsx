@@ -260,8 +260,8 @@ export function Planner() {
             <Image
               src="/images/creekside-mark.png"
               alt=""
-              width={1637}
-              height={960}
+              width={1448}
+              height={1086}
               priority
               className="no-outline h-auto w-11 sm:w-14"
             />
