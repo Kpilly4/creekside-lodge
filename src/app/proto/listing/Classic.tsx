@@ -14,9 +14,10 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 import { BookingDateField } from "@/components/forms/BookingDateField";
-import { BookingProvider } from "@/components/forms/booking/BookingProvider";
+import { BookingProvider, useBookingDrawer } from "@/components/forms/booking/BookingProvider";
 import { AvailabilityBar, BookingReserveButton } from "@/components/forms/booking/BookingControls";
 import { CreeksideWordmark } from "@/components/layouts/ListingBrand";
+import { MobileNavigation } from "@/components/layouts/navigation/MobileNavigation";
 import { ListingPhotoCarousel } from "@/components/sections/ListingPhotoCarousel";
 import { StayOptionsCarousel } from "@/components/sections/StayOptionsCarousel";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,19 @@ const heading = "text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] tracking-[-0.02
 const body = "leading-8 text-muted-foreground";
 const button =
   "classic-button inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-medium tracking-wide text-primary-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-accent-foreground active:scale-[0.96]";
+
+const navLinks = [
+  ["#lodge", "The lodge"],
+  ["#bedrooms", "Bedrooms"],
+  ["#outdoors", "Outdoors"],
+  ["#amenities", "Amenities"],
+] as const;
+const lodgingLinks = stayOptions.map(({ value, name }) => [`/stays/${value}`, name] as const);
+
+function ClassicMobileNavigation() {
+  const { openDrawer } = useBookingDrawer();
+  return <MobileNavigation links={navLinks} lodgingLinks={lodgingLinks} onAvailability={(trigger) => openDrawer("arrival", undefined, trigger)} />;
+}
 
 const outdoorSlides = [
   { photo: photos.rooftop },
@@ -119,12 +133,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
           )}
         </a>
         <nav aria-label="Page sections" className="hidden gap-9 text-sm md:flex">
-          {[
-            ["#lodge", "The lodge"],
-            ["#bedrooms", "Bedrooms"],
-            ["#outdoors", "Outdoors"],
-            ["#amenities", "Amenities"],
-          ].map(([href, text]) => (
+          {navLinks.map(([href, text]) => (
             <a
               key={href}
               href={href}
@@ -134,9 +143,10 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
             </a>
           ))}
         </nav>
-        {palette === "original" ? <BookingReserveButton badge className={button}>Reserve</BookingReserveButton> : <a href="#reserve" className={button}>
-          Reserve
-        </a>}
+        {palette === "original" ? <div className="flex items-center gap-2">
+          <BookingReserveButton badge className={cn(button, "max-sm:px-4")}>Reserve</BookingReserveButton>
+          <ClassicMobileNavigation />
+        </div> : <a href="#reserve" className={button}>Reserve</a>}
       </header>
 
       <main id="main">
