@@ -25,22 +25,20 @@ export const stayOptions: readonly [StayOption, ...StayOption[]] = [
   {
     name: "Suite A",
     value: "suite-a",
-    // Provisional suite split, inferred from whole-lodge totals pending confirmation.
     stats: { rooms: 2, baths: 3, guests: 6 },
     photo: photos.bedroom4,
     description: "Suite A is an easy choice for a smaller gathering, with two beds and Canmore’s Main Street a block away. Head out for morning coffee, browse the local shops or meet for dinner, then return to a space of your own.",
-    amenities: ["Two beds", "Mountain views", "A creekside setting", "One block from Canmore’s Main Street"],
+    amenities: ["Mountain views", "A creekside setting", "One block from Canmore’s Main Street"],
     accessNote: "The rooftop hot tub and backyard fire pit are only available to Full House and Suite B bookings.",
     gallery: [],
   },
   {
     name: "Suite B",
     value: "suite-b",
-    // Provisional suite split, inferred from whole-lodge totals pending confirmation.
-    stats: { rooms: 3, baths: 5, guests: 10 },
+    stats: { rooms: 3, baths: 5, guests: 12 },
     photo: photos.rooftop,
     description: "Suite B pairs a three-bed stay with access to the rooftop patio and hot tub. Take a leisurely paddle along the creek, then return for a soak under the open sky and a warm fire in the backyard as the evening settles in.",
-    amenities: ["Three beds", "Mountain views", "Kayaks available", "Rooftop hot tub access", "Backyard fire pit access", "One block from Canmore’s Main Street"],
+    amenities: ["Mountain views", "Kayaks available", "Rooftop hot tub access", "Backyard fire pit access", "One block from Canmore’s Main Street"],
     gallery: [photos.firePit],
   },
 ];

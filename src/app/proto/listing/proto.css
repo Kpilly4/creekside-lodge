@@ -106,7 +106,8 @@
 }
 
 /* Keeps the last line clear of the picker without leaving a strip under a dark footer. */
-.proto-stage > footer {
+.proto-stage:has(+ .proto-picker) > footer,
+.proto-stage > footer:not(.classic-home-footer, .stay-page-footer) {
   padding-bottom: 88px;
 }
 
@@ -176,6 +177,7 @@
 /* 2. Classic: the original ivory and olive theme. */
 .v-classic {
   --stay-highlight: #806343;
+  --checkmark-color: #008000;
   --mallard-green: #004e00;
   --display-font: var(--font-source-serif), Georgia, serif;
   --text-font: var(--font-source-sans), Arial, sans-serif;
@@ -285,7 +287,7 @@
   margin-top: 0.25rem;
 }
 
-.booking-drawer .booking-calendar-day {
+.booking-calendar .booking-calendar-day {
   min-width: 0;
   min-height: 0;
   height: auto;
@@ -295,55 +297,55 @@
   border-radius: 2px;
 }
 
-.booking-drawer .booking-calendar-day[data-range-start="true"] {
+.booking-calendar .booking-calendar-day[data-range-start="true"] {
   border-radius: 0.375rem 0 0 0.375rem;
 }
 
-.booking-drawer .booking-calendar-day[data-range-middle="true"] {
+.booking-calendar .booking-calendar-day[data-range-middle="true"] {
   border-radius: 0;
 }
 
-.booking-drawer .booking-calendar-day[data-range-end="true"] {
+.booking-calendar .booking-calendar-day[data-range-end="true"] {
   border-radius: 0 0.375rem 0.375rem 0;
 }
 
-.booking-drawer .booking-calendar-day[data-preview-night="true"]:not(:is([data-range-middle="true"], [data-range-end="true"])) {
+.booking-calendar .booking-calendar-day[data-preview-night="true"]:not(:is([data-range-middle="true"], [data-range-end="true"])) {
   background: color-mix(in srgb, var(--primary) 7%, var(--background));
 }
 
-.booking-drawer .booking-calendar-day[data-preview-endpoint="true"],
-.booking-drawer .booking-calendar-day[data-editing-check-in="true"] {
+.booking-calendar .booking-calendar-day[data-preview-endpoint="true"],
+.booking-calendar .booking-calendar-day[data-editing-check-in="true"] {
   outline: 1px dashed var(--primary);
   outline-offset: -3px;
 }
 
-.booking-drawer .booking-calendar-day[data-editing-check-in="true"] {
+.booking-calendar .booking-calendar-day[data-editing-check-in="true"] {
   outline-color: currentColor;
 }
 
-.booking-drawer .booking-calendar-day[data-unavailable="true"]:is([data-preview-night="true"], [data-preview-endpoint="true"]) {
+.booking-calendar .booking-calendar-day[data-unavailable="true"]:is([data-preview-night="true"], [data-preview-endpoint="true"]) {
   background: color-mix(in srgb, var(--destructive) 12%, var(--background));
   color: var(--destructive);
   outline-color: var(--destructive);
 }
 
-.booking-drawer .booking-date-unavailable:not([data-selected="true"], .booking-date-preview) {
+.booking-calendar .booking-date-unavailable:not([data-selected="true"], .booking-date-preview) {
   opacity: 0.4;
 }
 
-.booking-drawer .booking-calendar-day[data-unavailable="true"][data-range-middle="true"] {
+.booking-calendar .booking-calendar-day[data-unavailable="true"][data-range-middle="true"] {
   background: color-mix(in srgb, var(--destructive) 12%, var(--background));
   color: var(--destructive);
 }
 
 /* An occupied night can still be a valid checkout date. */
-.booking-drawer .booking-calendar-day[data-unavailable="true"]:is([data-range-start="true"], [data-selected-single="true"]),
-.booking-drawer .booking-calendar[data-invalid-range="true"] .booking-calendar-day[data-unavailable="true"][data-range-end="true"] {
+.booking-calendar .booking-calendar-day[data-unavailable="true"]:is([data-range-start="true"], [data-selected-single="true"]),
+.booking-calendar[data-invalid-range="true"] .booking-calendar-day[data-unavailable="true"][data-range-end="true"] {
   background: var(--destructive);
   color: var(--destructive-foreground);
 }
 
-.booking-drawer .booking-date-number[data-today="true"]::before {
+.booking-calendar .booking-date-number[data-today="true"]::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -356,7 +358,7 @@
   pointer-events: none;
 }
 
-.booking-drawer .booking-date-number[data-today="true"][data-selected="true"]::before {
+.booking-calendar .booking-date-number[data-today="true"][data-selected="true"]::before {
   border-color: currentColor;
 }
 
@@ -365,14 +367,14 @@
 }
 
 .booking-drawer .booking-drawer-footer {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-.booking-drawer .booking-price-details[data-state="open"] {
+.booking-price-details[data-state="open"] {
   animation: booking-price-expand 280ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.booking-drawer .booking-price-details[data-state="closed"] {
+.booking-price-details[data-state="closed"] {
   animation: booking-price-collapse 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -387,7 +389,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .booking-drawer .booking-price-details[data-state] {
+  .booking-price-details[data-state] {
     animation: none;
   }
 }
