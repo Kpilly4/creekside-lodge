@@ -29,8 +29,8 @@ const title = "text-[clamp(1.875rem,3.2vw,2.75rem)] font-medium leading-[1.1] tr
 const lede = "mt-4 max-w-[60ch] text-[17px] leading-7 text-muted-foreground";
 const small = "text-sm leading-6 text-muted-foreground";
 const press = "transition-[color,background-color,border-color,transform] duration-150 ease-out";
-const primaryButton = `inline-flex h-12 items-center justify-center rounded-sm bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-foreground active:scale-[0.96] ${press}`;
-const chip = `inline-flex h-11 items-center rounded-sm border border-input px-4 text-[15px] font-medium hover:border-foreground active:scale-[0.96] aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground ${press}`;
+const primaryButton = `inline-flex h-12 items-center justify-center rounded-(--control-radius) bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-foreground active:scale-[0.96] ${press}`;
+const chip = `inline-flex h-11 items-center rounded-(--control-radius) border border-input px-4 text-[15px] font-medium hover:border-foreground active:scale-[0.96] aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground ${press}`;
 
 const sections = [
   ["#plan", "Plan your stay"],
@@ -328,7 +328,7 @@ export function Planner() {
             {[photos.aerialLawn, photos.rooftop, photos.firePit].map((photo, index) => (
               <div
                 key={photo.src}
-                className={`relative overflow-hidden rounded-sm ${index === 0 ? "col-span-2 row-span-2" : ""}`}
+                className={`relative overflow-hidden rounded-(--subtle-radius) ${index === 0 ? "col-span-2 row-span-2" : ""}`}
               >
                 <Image
                   src={photo.src}
@@ -389,13 +389,13 @@ export function Planner() {
                     width={level.photo.width}
                     height={level.photo.height}
                     sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw"
-                    className="aspect-[4/3] w-full rounded-sm object-cover"
+                    className="aspect-[4/3] w-full rounded-(--subtle-radius) object-cover"
                   />
                 ) : (
                   <div
                     role="img"
                     aria-label="The basement pub, not yet photographed"
-                    className="flex aspect-[4/3] select-none items-end rounded-sm bg-primary p-5 text-primary-foreground"
+                    className="flex aspect-[4/3] select-none items-end rounded-(--subtle-radius) bg-primary p-5 text-primary-foreground"
                   >
                     <span className="display text-4xl font-medium leading-none">
                       Pool.
@@ -491,7 +491,7 @@ export function Planner() {
             </div>
             <a
               href="#plan"
-              className={`inline-flex h-12 shrink-0 items-center justify-center rounded-sm bg-primary-foreground px-6 text-[15px] font-semibold text-primary hover:bg-accent active:scale-[0.96] ${press}`}
+              className={`inline-flex h-12 shrink-0 items-center justify-center rounded-(--control-radius) bg-primary-foreground px-6 text-[15px] font-semibold text-primary hover:bg-accent active:scale-[0.96] ${press}`}
             >
               Plan your stay
             </a>
@@ -569,7 +569,7 @@ function TripTypes() {
               alt={trip.photo.alt}
               fill
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="object-cover"
+              className="rounded-(--subtle-radius) object-cover"
             />
           </div>
           <div className="p-6 md:p-9">
@@ -646,7 +646,7 @@ function CanmoreGuide() {
               width={photos.aerialCreek.width}
               height={photos.aerialCreek.height}
               sizes="(min-width: 1024px) 36vw, 100vw"
-              className="mt-6 aspect-[16/10] w-full rounded-sm object-cover"
+              className="mt-6 aspect-[16/10] w-full rounded-(--subtle-radius) object-cover"
             />
           </div>
           <div aria-live="polite">
@@ -662,7 +662,7 @@ function CanmoreGuide() {
   );
 }
 
-const stepButton = `inline-flex size-11 items-center justify-center rounded-sm border border-input bg-card enabled:hover:border-foreground enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${press}`;
+const stepButton = `inline-flex size-11 items-center justify-center rounded-(--control-radius) border border-input bg-card enabled:hover:border-foreground enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${press}`;
 
 function GuestStepper({ booking, label }: { booking: Booking; label: string }) {
   return (
@@ -694,7 +694,7 @@ function GuestStepper({ booking, label }: { booking: Booking; label: string }) {
 }
 
 const dateInput =
-  "mt-1.5 h-12 w-full rounded-sm border border-input bg-card px-3 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
+  "mt-1.5 h-12 w-full rounded-(--control-radius) border border-input bg-card px-3 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
 
 function CostCard({ booking }: { booking: Booking }) {
   const { quote, stage } = booking;
@@ -817,7 +817,7 @@ function CostCard({ booking }: { booking: Booking }) {
           type="button"
           onClick={copySummary}
           disabled={!quote}
-          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-input text-[15px] font-medium enabled:hover:border-foreground enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${press}`}
+          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-(--control-radius) border border-input text-[15px] font-medium enabled:hover:border-foreground enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${press}`}
         >
           {copied ? (
             <>
@@ -874,10 +874,10 @@ function BedPlanCard({ booking }: { booking: Booking }) {
                   width={room.photo.width}
                   height={room.photo.height}
                   sizes="72px"
-                  className="aspect-[4/3] w-full rounded-sm object-cover"
+                  className="aspect-[4/3] w-full rounded-(--subtle-radius) object-cover"
                 />
               ) : (
-                <span aria-hidden="true" className="aspect-[4/3] w-full rounded-sm bg-muted" />
+                <span aria-hidden="true" className="aspect-[4/3] w-full rounded-(--subtle-radius) bg-muted" />
               )}
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold">{room.name}</p>

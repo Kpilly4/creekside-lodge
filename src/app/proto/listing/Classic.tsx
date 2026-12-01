@@ -381,7 +381,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
 }
 
 const control =
-  "h-12 min-w-0 w-full rounded-sm border border-input bg-background px-3 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
+  "h-12 min-w-0 w-full rounded-(--control-radius) border border-input bg-background px-3 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
 
 const accommodationOptions = stayOptions.map(({ value, name }) => ({ value, label: name }));
 const guestSelectOptions = guestOptions.map((count) => ({

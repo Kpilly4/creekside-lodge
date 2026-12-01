@@ -34,6 +34,8 @@
   --input: #c5c5b7;
   --ring: #7c876a;
   --radius: 0.125rem;
+  --subtle-radius: 0.25rem;
+  --control-radius: var(--subtle-radius);
   --chart-1: #59604b;
   --chart-2: #9c8a62;
   --chart-3: #7c8e8b;
@@ -176,6 +178,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  :where(button, input, select, textarea, [data-slot="button"], .classic-button) {
+    border-radius: var(--control-radius);
   }
 
   body {

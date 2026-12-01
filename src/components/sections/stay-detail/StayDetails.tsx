@@ -40,7 +40,7 @@ function ListingCopy({ text }: { text: string }) {
 function DetailDisclosure({ label, children }: { label: string; children: React.ReactNode }) {
   return <Collapsible className="group/disclosure">
     <CollapsibleTrigger asChild>
-      <Button variant="outline" className="min-h-11 rounded-sm border-border px-4 shadow-none">
+      <Button variant="outline" className="min-h-11 rounded-(--control-radius) border-border px-4 shadow-none">
         {label}<ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-data-[state=open]/disclosure:rotate-180" />
       </Button>
     </CollapsibleTrigger>

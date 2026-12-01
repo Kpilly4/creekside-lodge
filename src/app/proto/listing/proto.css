@@ -294,7 +294,7 @@
   aspect-ratio: 1;
   padding-inline: 0;
   padding-block: 0 0.375rem;
-  border-radius: 2px;
+  border-radius: var(--control-radius);
 }
 
 .booking-calendar .booking-calendar-day[data-range-start="true"] {
@@ -432,7 +432,7 @@
 .booking-drawer .booking-header-guests [data-slot="select-trigger"] {
   height: 2.25rem;
   border-color: transparent;
-  padding-block: 0.25rem;
+  padding-block: 0.25rem 0;
   padding-inline: 0.625rem;
 }
 

@@ -33,7 +33,7 @@ export function BookingDateField({ id, label, value, minDate, onChange }: Bookin
             type="button"
             variant="outline"
             aria-labelledby={`${id}-label ${id}-value`}
-            className="mt-2 h-12 w-full min-w-0 justify-between gap-2 rounded-sm border-input bg-background px-3 text-base font-normal text-foreground shadow-none hover:border-foreground hover:bg-background"
+            className="mt-2 h-12 w-full min-w-0 justify-between gap-2 rounded-(--control-radius) border-input bg-background px-3 text-base font-normal text-foreground shadow-none hover:border-foreground hover:bg-background"
           >
             <span id={`${id}-value`} className="truncate">
               {selected ? format(selected, "MMM d, yyyy") : "yyyy-mm-dd"}
@@ -68,7 +68,7 @@ export function BookingDateField({ id, label, value, minDate, onChange }: Bookin
               onChange(format(date, "yyyy-MM-dd"));
               setOpen(false);
             }}
-            className="bg-transparent p-4 [--cell-size:clamp(2rem,8vw,2.5rem)] [&_button]:rounded-sm"
+            className="bg-transparent p-4 [--cell-size:clamp(2rem,8vw,2.5rem)] [&_button]:rounded-(--control-radius)"
             classNames={{
               caption_label: "font-[family-name:var(--display-font)] text-lg font-normal",
               weekday: "flex-1 text-xs font-medium text-muted-foreground",

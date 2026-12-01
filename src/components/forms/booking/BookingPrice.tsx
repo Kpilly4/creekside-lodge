@@ -6,7 +6,7 @@ import type { BookingQuote } from "@/lib/creekside/booking-rules";
 import { bookingMoney, bookingNightsLabel } from "./booking-format";
 
 export function BookButton({ checkout }: { checkout?: string }) {
-  const className = "classic-button h-11 gap-1.5 rounded-sm px-3 shadow-none sm:h-12 sm:px-4";
+  const className = "classic-button h-11 gap-1.5 rounded-(--control-radius) px-3 shadow-none sm:h-12 sm:px-4";
   if (!checkout) return <Button className={className} disabled>Book <ArrowUpRight aria-hidden="true" /></Button>;
   return <Button asChild className={className}>
     <a href={checkout} target="_blank" rel="noopener noreferrer">Book <ArrowUpRight aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
@@ -15,7 +15,7 @@ export function BookButton({ checkout }: { checkout?: string }) {
 
 export function PriceDetailsButton({ disabled, buttonRef }: { disabled: boolean; buttonRef: Ref<HTMLButtonElement> }) {
   return <CollapsibleTrigger asChild>
-    <Button ref={buttonRef} variant="outline" disabled={disabled} className="h-11 gap-1 rounded-sm border-border bg-transparent px-2 text-xs shadow-none data-[state=open]:[&_svg]:rotate-180 min-[380px]:px-3 sm:h-12 sm:text-sm">
+    <Button ref={buttonRef} variant="outline" disabled={disabled} className="h-11 gap-1 rounded-(--control-radius) border-border bg-transparent px-2 text-xs shadow-none data-[state=open]:[&_svg]:rotate-180 min-[380px]:px-3 sm:h-12 sm:text-sm">
       Details <ChevronUp aria-hidden="true" className="hidden size-3 min-[380px]:block" />
     </Button>
   </CollapsibleTrigger>;

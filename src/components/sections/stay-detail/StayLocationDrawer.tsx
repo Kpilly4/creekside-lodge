@@ -22,7 +22,7 @@ export function StayLocationDrawer({ name, address, mapQuery }: StayLocationDraw
   return (
     <Sheet onOpenChange={(open) => { if (open) setExpanded(false); }}>
       <SheetTrigger asChild>
-        <Button type="button" variant="link" className="mt-1 min-h-11 rounded-sm px-0 font-normal underline underline-offset-4">
+        <Button type="button" variant="link" className="mt-1 min-h-11 rounded-(--control-radius) px-0 font-normal underline underline-offset-4">
           View location on map
         </Button>
       </SheetTrigger>
@@ -35,11 +35,11 @@ export function StayLocationDrawer({ name, address, mapQuery }: StayLocationDraw
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SheetTitle className="text-2xl">{name}</SheetTitle>
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" className="hidden h-11 rounded-sm shadow-none md:inline-flex" onClick={() => setExpanded((current) => !current)}>
+              <Button type="button" variant="outline" className="hidden h-11 rounded-(--control-radius) shadow-none md:inline-flex" onClick={() => setExpanded((current) => !current)}>
                 {expanded ? "Exit full screen" : "Expand"}
               </Button>
               <SheetClose asChild>
-                <Button type="button" className="classic-button h-11 rounded-sm shadow-none">Close</Button>
+                <Button type="button" className="classic-button h-11 rounded-(--control-radius) shadow-none">Close</Button>
               </SheetClose>
             </div>
           </div>

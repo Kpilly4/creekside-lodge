@@ -24,8 +24,8 @@ const h2 = "text-[clamp(2.5rem,4.2vw,3.75rem)] leading-[1.15]";
 const copy = "leading-[1.65]";
 const indent = "md:pl-[4.5rem]";
 const outlineButton =
-  "inline-flex h-[4.25rem] items-center justify-center border border-foreground px-8 text-[13px] uppercase tracking-[0.22em] transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-foreground hover:text-card active:scale-[0.96]";
-const availabilityButton = `${outlineButton} h-14 w-full max-w-[24rem] gap-3 rounded-none border-border bg-transparent px-10 py-3 font-normal shadow-none has-[>svg]:px-10 max-[360px]:tracking-[0.16em]`;
+  "inline-flex h-[4.25rem] items-center justify-center rounded-(--control-radius) border border-foreground px-8 text-[13px] uppercase tracking-[0.22em] transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-foreground hover:text-card active:scale-[0.96]";
+const availabilityButton = `${outlineButton} h-14 w-full max-w-[24rem] gap-3 border-border bg-transparent px-10 py-3 font-normal shadow-none has-[>svg]:px-10 max-[360px]:tracking-[0.16em]`;
 
 const navLinks = [
   ["#lodge", "The lodge"],
@@ -153,7 +153,7 @@ export function Atelier() {
             width={photos.aerialCreek.width}
             height={photos.aerialCreek.height}
             sizes="(min-width: 768px) 58vw, 100vw"
-            className="aspect-[4/3] w-full object-cover"
+            className="aspect-[4/3] w-full rounded-(--subtle-radius) object-cover"
           />
         </section>
 
@@ -165,7 +165,7 @@ export function Atelier() {
               width={photos.livingWindows.width}
               height={photos.livingWindows.height}
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="aspect-[4/3] w-full object-cover md:aspect-square"
+              className="aspect-[4/3] w-full rounded-(--subtle-radius) object-cover md:aspect-square"
             />
             <div className={`${gutter} md:pl-[8vw]`}>
               <p className="display mb-4 text-2xl leading-[1.25] text-primary">The Lodge</p>
@@ -207,7 +207,7 @@ export function Atelier() {
               width={photos.livingFireplace.width}
               height={photos.livingFireplace.height}
               sizes="(min-width: 768px) 43vw, 100vw"
-              className="aspect-[4/3] w-full object-cover md:aspect-[5/6]"
+              className="aspect-[4/3] w-full rounded-(--subtle-radius) object-cover md:aspect-[5/6]"
             />
           </div>
         </section>
@@ -320,7 +320,7 @@ export function Atelier() {
 }
 
 const field =
-  "h-[4.25rem] w-full rounded-none border border-input bg-card px-5 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
+  "h-[4.25rem] w-full rounded-(--control-radius) border border-input bg-card px-5 text-base [color-scheme:light] transition-colors duration-150 ease-out hover:border-foreground";
 
 function Reserve() {
   const booking = useBooking();
