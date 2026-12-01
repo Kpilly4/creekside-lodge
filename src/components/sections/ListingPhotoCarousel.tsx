@@ -42,7 +42,7 @@ export function ListingPhotoCarousel({ slides, label, navigationLabel = "photogr
               width={photo.width}
               height={photo.height}
               sizes="(min-width: 768px) 48vw, 90vw"
-              className="classic-responsive-photo classic-stay-photo aspect-[4/3] w-full object-cover"
+              className="classic-responsive-photo classic-stay-photo aspect-[4/3] w-full rounded-(--subtle-radius) object-cover"
               draggable={false}
             />
           </CarouselItem>

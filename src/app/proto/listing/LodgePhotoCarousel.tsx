@@ -61,7 +61,7 @@ export function LodgePhotoCarousel({ photos }: LodgePhotoCarouselProps) {
               height={photo.height}
               sizes="(min-width: 768px) 45vw, 75vw"
               priority={photoIndex === 0}
-              className="h-[clamp(17rem,34vw,30rem)] w-full object-cover md:w-auto md:max-w-none"
+              className="h-[clamp(17rem,34vw,30rem)] w-full rounded-(--subtle-radius) object-cover md:w-auto md:max-w-none"
             />
           </CarouselItem>
         ))}

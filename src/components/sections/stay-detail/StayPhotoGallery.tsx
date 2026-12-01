@@ -49,12 +49,12 @@ export function StayPhotoGallery({ photos, name }: StayPhotoGalleryProps) {
         <button key={src} type="button" aria-haspopup="dialog" aria-label={`Open photo ${index + 1}: ${alt}`}
           onClick={(event) => openGallery(index, event.currentTarget)}
           className={index === 0
-            ? `group relative aspect-[4/3] overflow-hidden rounded-sm bg-muted focus-visible:z-10 ${hasFullGrid ? "md:col-span-2 md:row-span-2 md:aspect-auto" : "md:aspect-[16/9]"}`
-            : `group relative hidden overflow-hidden rounded-sm bg-muted focus-visible:z-10 ${hasFullGrid ? "md:block" : ""}`}>
+            ? `group relative aspect-[4/3] overflow-hidden rounded-(--subtle-radius) bg-muted focus-visible:z-10 ${hasFullGrid ? "md:col-span-2 md:row-span-2 md:aspect-auto" : "md:aspect-[16/9]"}`
+            : `group relative hidden overflow-hidden rounded-(--subtle-radius) bg-muted focus-visible:z-10 ${hasFullGrid ? "md:block" : ""}`}>
           <Image src={src} alt={alt} fill preload={index === 0} sizes={index === 0 ? "(min-width: 768px) 50vw, 100vw" : "25vw"} className="object-cover transition-transform duration-500 group-hover:scale-[1.025] motion-reduce:transition-none" />
         </button>
       ))}
-      <Button variant="outline" aria-haspopup="dialog" className="absolute right-3 bottom-3 h-11 rounded-sm px-4 shadow-none md:right-5 md:bottom-5" onClick={(event) => openGallery("grid", event.currentTarget)}>
+      <Button variant="outline" aria-haspopup="dialog" className="absolute right-3 bottom-3 h-11 rounded-(--control-radius) px-4 shadow-none md:right-5 md:bottom-5" onClick={(event) => openGallery("grid", event.currentTarget)}>
         <Images aria-hidden="true" /> View all photos
       </Button>
     </div>
@@ -69,15 +69,15 @@ export function StayPhotoGallery({ photos, name }: StayPhotoGalleryProps) {
           <DialogTitle ref={title} tabIndex={-1} className="text-xl sm:text-2xl">{name} photos</DialogTitle>
           <DialogDescription className="sr-only">Browse the photos of this stay.</DialogDescription>
           <div className="flex items-center gap-2">
-            {typeof view === "number" && <Button ref={gridButton} variant="outline" className="h-10 rounded-sm shadow-none" onClick={() => setView("grid")}>
+            {typeof view === "number" && <Button ref={gridButton} variant="outline" className="h-10 rounded-(--control-radius) shadow-none" onClick={() => setView("grid")}>
               <Grid2X2 aria-hidden="true" /> All photos
             </Button>}
-            <DialogClose asChild><Button variant="ghost" size="icon-lg" aria-label="Close photos" className="rounded-sm"><X /></Button></DialogClose>
+            <DialogClose asChild><Button variant="ghost" size="icon-lg" aria-label="Close photos" className="rounded-(--control-radius)"><X /></Button></DialogClose>
           </div>
         </div>
         {view === "grid" && <ul className="grid auto-rows-max grid-cols-2 gap-2 overflow-y-auto p-4 sm:grid-cols-3 sm:gap-4 sm:p-8 xl:grid-cols-4">
           {photos.map(({ src, alt }, index) => <li key={src}>
-            <button type="button" className="relative block aspect-[4/3] w-full overflow-hidden rounded-sm bg-muted" aria-label={`View photo ${index + 1}: ${alt}`} onClick={() => { setSlide(index); setView(index); }}>
+            <button type="button" className="relative block aspect-[4/3] w-full overflow-hidden rounded-(--subtle-radius) bg-muted" aria-label={`View photo ${index + 1}: ${alt}`} onClick={() => { setSlide(index); setView(index); }}>
               <Image src={src} alt={alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 50vw" className="object-cover" />
             </button>
           </li>)}
@@ -85,15 +85,16 @@ export function StayPhotoGallery({ photos, name }: StayPhotoGalleryProps) {
         {typeof view === "number" && <Carousel opts={{ startIndex, loop: true }} setApi={setApi} aria-label={`${name} photo viewer`} className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] p-3 sm:px-10 sm:py-6">
           <CarouselContent className="ml-0 h-full">
             {photos.map(({ src, alt }, index) => <CarouselItem key={src} aria-label={`Photo ${index + 1} of ${photos.length}`} aria-hidden={slide !== index} className="pl-0">
-              <div className="relative h-full">
-                {Math.min(Math.abs(slide - index), photos.length - Math.abs(slide - index)) <= 1 && <Image src={src} alt={alt} fill sizes="100vw" loading="eager" className="object-contain" />}
+              <div className="relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)] place-items-center">
+                {/* Size the image box to the photo so the radius follows its visible corners. */}
+                {Math.min(Math.abs(slide - index), photos.length - Math.abs(slide - index)) <= 1 && <Image src={src} alt={alt} fill sizes="100vw" loading="eager" className="static! h-auto! w-auto! max-h-full max-w-full rounded-(--subtle-radius)" />}
               </div>
             </CarouselItem>)}
           </CarouselContent>
           <div className="flex items-center justify-center gap-5 pt-3">
-            <CarouselPrevious className="static size-10 translate-y-0 rounded-sm shadow-none" aria-label="Previous photo" />
+            <CarouselPrevious className="static size-10 translate-y-0 rounded-(--control-radius) shadow-none" aria-label="Previous photo" />
             <p aria-live="polite" className="min-w-16 text-center text-sm text-muted-foreground">{slide + 1} of {photos.length}</p>
-            <CarouselNext className="static size-10 translate-y-0 rounded-sm shadow-none" aria-label="Next photo" />
+            <CarouselNext className="static size-10 translate-y-0 rounded-(--control-radius) shadow-none" aria-label="Next photo" />
           </div>
         </Carousel>}
       </DialogContent>

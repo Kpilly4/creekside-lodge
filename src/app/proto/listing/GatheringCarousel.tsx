@@ -64,7 +64,7 @@ export function GatheringCarousel({ places }: GatheringCarouselProps) {
         {places.map((place, index) => (
           <CarouselItem key={place.title} aria-label={`${place.title}, ${index + 1} of ${places.length}`} className="mr-4 basis-auto pl-0 md:mr-[1.2vw]">
             <article
-              className="relative isolate flex aspect-[4/5] w-[82vw] items-end overflow-hidden bg-footer text-footer-foreground md:aspect-square md:w-[52vw] md:will-change-transform md:[transform:translateY(var(--slide-y))_scale(var(--slide-scale))] md:[transform-origin:var(--slide-origin)]"
+              className="relative isolate flex aspect-[4/5] w-[82vw] items-end overflow-hidden rounded-(--subtle-radius) bg-footer text-footer-foreground md:aspect-square md:w-[52vw] md:will-change-transform md:[transform:translateY(var(--slide-y))_scale(var(--slide-scale))] md:[transform-origin:var(--slide-origin)]"
               style={{ "--slide-scale": index === 1 ? 1 : 36 / 52, "--slide-y": index === 1 ? "0vw" : index === 0 ? "2.75vw" : "12vw", "--slide-origin": index === 0 ? "top right" : "top left" } as CSSProperties}
             >
               {place.photo && (

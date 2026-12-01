@@ -11,7 +11,7 @@
   gap: var(--gallery-gap);
 }
 
-.gallery-photo { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; background: var(--muted); }
+.gallery-photo { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; border-radius: var(--subtle-radius); background: var(--muted); }
 .gallery-photo:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 .gallery-group[data-count="2"] .gallery-photo { grid-column: auto; aspect-ratio: 1; }
 

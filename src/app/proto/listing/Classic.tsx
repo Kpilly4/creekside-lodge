@@ -107,7 +107,7 @@ function Photograph({
       width={photo.width}
       height={photo.height}
       sizes={sizes}
-      className={className}
+      className={cn("rounded-(--subtle-radius)", className)}
     />
   );
 }
@@ -151,7 +151,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
       </header>
 
       <main id="main">
-        <section className="relative isolate flex min-h-[78svh] items-end">
+        <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden rounded-(--subtle-radius)">
           <Image
             src={photos.aerialLawn.src}
             alt={photos.aerialLawn.alt}
@@ -276,21 +276,23 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
               </p>
             </div>
             <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {bedrooms.map(
-                (room) =>
-                  room.photo && (
-                    <li key={room.name}>
-                      <Photograph
-                        photo={room.photo}
-                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                        className="aspect-[3/2] w-full object-cover"
-                      />
-                      <h3 className={`mt-5 ${palette === "original" ? "text-xl" : "text-2xl"} leading-tight`}>{room.name}</h3>
-                      <p className="mt-1 text-sm font-medium">{room.beds}</p>
-                      <p className={`${body} mt-2 text-sm leading-7`}>{room.note}</p>
-                    </li>
-                  ),
-              )}
+              {sleepingSpaces.map((room) => (
+                <li key={room.name}>
+                  <Photograph
+                    photo={room.photo}
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                    className="aspect-[3/2] w-full object-cover"
+                  />
+                  <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 className={`${palette === "original" ? "text-xl" : "text-2xl"} leading-tight`}>{room.name}</h3>
+                    {room.suite && <Badge variant="secondary" className="rounded-(--subtle-radius) border-border bg-card px-2.5 text-card-foreground">
+                      {stayNames[room.suite]}
+                    </Badge>}
+                  </div>
+                  <p className="mt-1 text-sm font-medium">{room.beds}</p>
+                  <p className={`${body} mt-2 text-sm leading-7`}>{room.note}</p>
+                </li>
+              ))}
             </ul>
           </div>
         </section>

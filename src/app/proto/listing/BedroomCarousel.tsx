@@ -39,7 +39,7 @@ export function BedroomCarousel({ rooms, selectedIndex, onSelect }: BedroomCarou
         {rooms.map((room, index) => (
           <CarouselItem key={room.name} aria-label={`${room.name}, ${index + 1} of ${rooms.length}`} className="mr-4 basis-[calc(100%-var(--bedroom-inset))] pl-0">
             {room.photo && (
-              <Image src={room.photo.src} alt={room.photo.alt} width={room.photo.width} height={room.photo.height} sizes="(min-width: 768px) 50vw, 85vw" draggable={false} className="aspect-[3/2] w-full object-cover" />
+              <Image src={room.photo.src} alt={room.photo.alt} width={room.photo.width} height={room.photo.height} sizes="(min-width: 768px) 50vw, 85vw" draggable={false} className="aspect-[3/2] w-full rounded-(--subtle-radius) object-cover" />
             )}
           </CarouselItem>
         ))}
