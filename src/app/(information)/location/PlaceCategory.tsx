@@ -23,14 +23,15 @@ function isWideScreenOnServer() {
 type PlaceCategoryProps = {
   title: string;
   children: ReactNode;
+  defaultOpenOnDesktop: boolean;
 };
 
-export function PlaceCategory({ title, children }: PlaceCategoryProps) {
+export function PlaceCategory({ title, children, defaultOpenOnDesktop }: PlaceCategoryProps) {
   const wide = useSyncExternalStore(subscribeToWideScreen, isWideScreen, isWideScreenOnServer);
   const [chosenOpen, setChosenOpen] = useState<boolean>();
 
   return (
-    <Collapsible open={chosenOpen ?? wide} onOpenChange={setChosenOpen}>
+    <Collapsible open={chosenOpen ?? (defaultOpenOnDesktop && wide)} onOpenChange={setChosenOpen}>
       <h3 className="text-2xl">
         <CollapsibleTrigger className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-(--control-radius) py-2 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           {title}

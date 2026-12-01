@@ -79,8 +79,8 @@ export default function LocationPage() {
         <section id="nearby" aria-labelledby="nearby-title" className="scroll-mt-6">
           <h2 id="nearby-title" className="text-3xl md:text-4xl">Select Downtown Picks</h2>
           <div className="mt-8 space-y-8">
-            {directoryGroups.map(({ title, places: group }) => (
-              <PlaceCategory key={title} title={title}>
+            {directoryGroups.map(({ title, places: group }, index) => (
+              <PlaceCategory key={title} title={title} defaultOpenOnDesktop={index === 0}>
                 <PlaceList items={group} className="md:grid-cols-2" />
               </PlaceCategory>
             ))}
