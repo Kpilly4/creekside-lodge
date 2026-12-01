@@ -95,3 +95,9 @@ export function parseDraft(value: unknown): BookingDraft | undefined {
   if (draft.to !== undefined && (!isDate(draft.to) || !isDate(draft.from) || draft.to <= draft.from)) return;
   return { stay: draft.stay, guests: Number(draft.guests), from: draft.from as string | undefined, to: draft.to as string | undefined };
 }
+
+export function restoreBookingDraft(value: unknown, today = propertyToday()): BookingDraft | undefined {
+  const draft = parseDraft(value);
+  if (draft?.from && draft.from < today) return { stay: draft.stay, guests: draft.guests };
+  return draft;
+}

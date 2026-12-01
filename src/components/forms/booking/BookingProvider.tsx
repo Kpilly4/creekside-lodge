@@ -1,10 +1,11 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { MAX_BOOKING_GUESTS, isStay, parseDraft, type BookingDateStep, type BookingDraft, type StayKey } from "@/lib/creekside/booking-rules";
+import { MAX_BOOKING_GUESTS, isStay, restoreBookingDraft, stayNames, type BookingDateStep, type BookingDraft, type StayKey } from "@/lib/creekside/booking-rules";
 import { BookingDrawer } from "./BookingDrawer";
 
-const storageKey = "creekside-booking-v1";
+const storageKey = "creekside-booking-v2";
+const legacyKey = "creekside-booking-v1";
 const defaults: BookingDraft = { stay: "full-house", guests: 12 };
 type FixedStay = { stay: StayKey; capacity: number };
 type BookingContextValue = {
@@ -20,10 +21,30 @@ export function useBookingDrawer() {
   if (!value) throw new Error("Booking components require BookingProvider");
   return value;
 }
+
+function readDraft(key: string) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "null");
+    return restoreBookingDraft(value?.guests === 17 || value?.guests === 18 ? { ...value, guests: MAX_BOOKING_GUESTS } : value);
+  } catch {
+    return undefined;
+  }
+}
+
+function readSavedDraft(preferredStay?: StayKey) {
+  if (localStorage.getItem(storageKey) !== null) return readDraft(storageKey);
+  const legacyKeys = [
+    ...(preferredStay ? [`${legacyKey}:${preferredStay}`] : []),
+    legacyKey,
+    ...Object.keys(stayNames).filter((stay) => stay !== preferredStay).map((stay) => `${legacyKey}:${stay}`),
+  ];
+  const legacyDrafts = legacyKeys.map(readDraft);
+  return legacyDrafts.find((draft) => draft?.from) ?? legacyDrafts.find(Boolean);
+}
+
 export function BookingProvider({ children, initialStay, fixedStay, renderDrawer = true }: { children: ReactNode; initialStay?: string; fixedStay?: FixedStay; renderDrawer?: boolean }) {
   const fixedKey = fixedStay?.stay;
   const capacity = fixedStay?.capacity ?? MAX_BOOKING_GUESTS;
-  const draftKey = fixedKey ? `${storageKey}:${fixedKey}` : storageKey;
   const [draft, setDraft] = useState<BookingDraft>({
     stay: fixedKey ?? (isStay(initialStay) ? initialStay : defaults.stay),
     guests: Math.min(defaults.guests, capacity),
@@ -35,15 +56,9 @@ export function BookingProvider({ children, initialStay, fixedStay, renderDrawer
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     try {
-      const storedValue = JSON.parse(localStorage.getItem(draftKey) ?? localStorage.getItem(storageKey) ?? "null");
-      // Preserve saved dates and stay choices from before the guest limit changed.
-      const stored = parseDraft(
-        storedValue?.guests === 17 || storedValue?.guests === 18
-          ? { ...storedValue, guests: MAX_BOOKING_GUESTS }
-          : storedValue,
-      );
+      const stored = readSavedDraft(fixedKey);
       if (stored) {
-        setDraft({ ...stored, stay: fixedKey ?? stored.stay, guests: Math.min(stored.guests, capacity) });
+        setDraft(stored);
         setSaved(true);
       }
     } catch { /* Storage may be unavailable in private browsing. */ }
@@ -51,23 +66,24 @@ export function BookingProvider({ children, initialStay, fixedStay, renderDrawer
     if (!fixedKey && isStay(requestedStay)) setDraft((current) => ({ ...current, stay: requestedStay }));
     if (!fixedKey && location.hash === "#reserve") setOpen(true);
     setReady(true);
-  }, [draftKey, fixedKey, capacity]);
+  }, [fixedKey]);
   useEffect(() => {
     if (!ready) return;
-    try { if (saved) localStorage.setItem(draftKey, JSON.stringify(draft)); else localStorage.removeItem(draftKey); } catch { /* In-memory selections still work. */ }
-  }, [draft, draftKey, ready, saved]);
+    try { localStorage.setItem(storageKey, JSON.stringify(saved ? draft : null)); } catch { /* In-memory selections still work. */ }
+  }, [draft, ready, saved]);
   function update(patch: Partial<BookingDraft>) {
-    setDraft((current) => ({ ...current, ...patch, stay: fixedKey ?? patch.stay ?? current.stay }));
+    setDraft((current) => ({ ...current, ...patch }));
     setSaved(true);
   }
   function openDrawer(nextStep: "arrival" | "departure" = "arrival", stay?: StayKey, returnFocus?: HTMLElement) {
     opener.current = returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    if (stay) update({ stay });
+    const selectedStay = stay ?? fixedKey;
+    if (selectedStay) update({ stay: selectedStay });
     setStep(nextStep === "departure" && draft.from ? "departure" : "arrival");
     setOpen(true);
   }
   function clear() {
-    setDraft(fixedKey ? { stay: fixedKey, guests: draft.guests } : { ...defaults });
+    setDraft(fixedKey ? { stay: draft.stay, guests: draft.guests } : { ...defaults });
     setSaved(!!fixedKey);
     setStep("arrival");
   }

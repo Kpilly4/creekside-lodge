@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { addDays, bookingRangeProblem, isBookingDateDisabled, nightCount, propertyToday, selectBookingDate } from "@/lib/creekside/booking-rules";
+import { addDays, bookingRangeProblem, isBookingDateDisabled, nightCount, propertyToday, selectBookingDate, type StayKey } from "@/lib/creekside/booking-rules";
 import { useBookingDrawer } from "./BookingProvider";
 import { useCalendar } from "./useAvailability";
 import { dateKey, localDate } from "./booking-format";
 
 // Calendar selections and typed bar dates share the same saved draft.
-export function useBookingCalendar(active: boolean, singleMonth = false) {
+export function useBookingCalendar(active: boolean, singleMonth = false, stay?: StayKey) {
   const { draft, step, update, setStep } = useBookingDrawer();
   const editingCheckIn = step === "edit-arrival";
   const today = propertyToday();
@@ -36,7 +36,7 @@ export function useBookingCalendar(active: boolean, singleMonth = false) {
   const from = draft.from && draft.from < monthStart && nightCount(draft.from, monthStart) < 30 ? draft.from : monthStart;
   const last = addDays(today, 730);
   const to = [addDays(monthStart, 95), addDays(from, 100), last].sort()[0];
-  const request = useCalendar(active ? `/api/booking/calendar?${new URLSearchParams({ stay: draft.stay, from, to })}` : undefined);
+  const request = useCalendar(active ? `/api/booking/calendar?${new URLSearchParams({ stay: stay ?? draft.stay, from, to })}` : undefined);
   const candidates = request.data?.candidates;
   const rates = useMemo(() => {
     const map = new Map<string, number>();
@@ -68,7 +68,7 @@ export function useBookingCalendar(active: boolean, singleMonth = false) {
       setMessage("Check-in unchanged.");
       return;
     }
-    update({ from: next.from, to: next.to });
+    update({ stay: stay ?? draft.stay, from: next.from, to: next.to });
     if (next.action === "clear") {
       setMessage("Dates cleared. Choose your check-in date.");
     } else if (next.action === "reopen") {

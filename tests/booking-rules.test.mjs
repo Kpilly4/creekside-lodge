@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addDays, bookingRangeProblem, canArrive, isBookingDateDisabled, isDate, matchingCandidate, nightCount, parseDraft, selectBookingDate, stayProblem } from "../src/lib/creekside/booking-rules.ts";
+import { addDays, bookingRangeProblem, canArrive, isBookingDateDisabled, isDate, matchingCandidate, nightCount, parseDraft, restoreBookingDraft, selectBookingDate, stayProblem } from "../src/lib/creekside/booking-rules.ts";
 
 const makeCandidate = (changes = {}) => ({ id: "test", capacity: 6, currency: "CAD", days: Array.from({ length: 8 }, (_, i) => ({ date: addDays("2027-05-01", i), available: true, minimumStay: 3, closedOnArrival: false, closedOnDeparture: false })), ...changes });
 test("rejects impossible dates and malformed stored selections", () => {
@@ -11,6 +11,15 @@ test("rejects impossible dates and malformed stored selections", () => {
   assert.equal(parseDraft({ stay: "full-house", guests: 17 }), undefined);
   assert.equal(parseDraft({ stay: "full-house", guests: 18 }), undefined);
   assert.equal(parseDraft({ stay: "suite-a", guests: 6, from: "2027-05-03", to: "2027-05-02" }), undefined);
+});
+test("restores guest and stay preferences while dropping expired check-in dates", () => {
+  const today = "2026-12-01";
+  const preferences = { stay: "full-house", guests: 12 };
+  assert.deepEqual(restoreBookingDraft({ ...preferences, from: "2026-11-26", to: "2026-11-30" }, today), preferences);
+  assert.deepEqual(restoreBookingDraft({ ...preferences, from: "2026-11-30" }, today), preferences);
+  assert.deepEqual(restoreBookingDraft({ ...preferences, from: "2026-11-30", to: "2026-12-03" }, today), preferences);
+  const upcoming = { ...preferences, from: today, to: "2026-12-03" };
+  assert.deepEqual(restoreBookingDraft(upcoming, today), upcoming);
 });
 test("counts civil nights correctly across daylight saving changes", () => {
   assert.equal(nightCount("2027-03-13", "2027-03-16"), 3);
