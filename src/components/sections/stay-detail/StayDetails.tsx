@@ -1,4 +1,5 @@
 import { BedDouble, Check, ChevronDown, MapPin, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import type { StayOption } from "@/lib/content/stays";
 import type { getStayDetails } from "@/lib/creekside/stay-details";
 import { Button } from "@/components/ui/button";
@@ -89,8 +90,8 @@ export function StayDetails({ name, details, highlights, accessNote }: StayDetai
   const facts = [
     ["Check-in", details.checkIn],
     ["Check-out", details.checkOut],
-    ["Cancellation policy", details.cancellationPolicy],
-  ].filter(([, value]) => value);
+    ["Cancellation policy", <Link href="/terms#cancellations" className="text-primary underline underline-offset-4">View policy</Link>],
+  ] as const;
   const { location } = details;
   const address = location.address || location.area;
   const mapQuery = location.coordinates ? `${location.coordinates.lat},${location.coordinates.lng}` : location.address;
@@ -124,15 +125,15 @@ export function StayDetails({ name, details, highlights, accessNote }: StayDetai
       </div>
     </section>}
     {details.amenities.length > 0 && <StayAmenities amenities={details.amenities} />}
-    {facts.length > 0 && <section aria-labelledby="stay-facts" className={section}>
+    <section aria-labelledby="stay-facts" className={section}>
       <h2 id="stay-facts" className={heading}>Stay details</h2>
       <dl className="mt-5 flex gap-3 sm:gap-5">
-        {facts.map(([label, value]) => <div key={label} className="min-w-0 flex-1">
+        {facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className="min-w-0 flex-1">
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className={`mt-1 ${label === "Cancellation policy" ? "capitalize" : ""}`}>{value}</dd>
+          <dd className="mt-1">{value}</dd>
         </div>)}
       </dl>
-    </section>}
+    </section>
     <section aria-labelledby="stay-location" className={section}>
       <h2 id="stay-location" className={heading}>Location</h2>
       <p className="mt-4 flex items-center gap-2.5"><MapPin aria-hidden="true" className="size-5 shrink-0 text-primary" />{address}</p>

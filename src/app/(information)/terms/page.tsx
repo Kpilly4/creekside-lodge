@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InformationContent } from "@/components/layouts/InformationContent";
 import { PolicyArticle } from "@/components/sections/PolicyArticle";
+import { getCancellationSections } from "@/lib/creekside/cancellation-policy";
 
-export const metadata: Metadata = { title: "Terms of Service | Creekside Lodge" };
+export const metadata: Metadata = { title: "Terms of Service and Cancellation Policy | Creekside Lodge" };
+export const revalidate = 3600;
 
 // Adapted from https://canmoreholidayrental.com/terms/
 const sections = [
@@ -33,14 +35,32 @@ const sections = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const cancellationSections = await getCancellationSections().catch(() => [{
+    heading: "Cancellation terms at checkout",
+    body: "We couldn’t load the current policy. You can see the cancellation terms for your dates at checkout. If you’ve already booked, check your reservation confirmation.",
+  }]);
+
   return (
     <InformationContent>
       <PolicyArticle
         title="Terms of Service"
         introduction={<>These terms apply when you use the Creekside Lodge website, along with our <Link href="/privacy" className="text-foreground underline underline-offset-4">Privacy Policy</Link>.</>}
         sections={sections}
-      />
+      >
+        <section aria-labelledby="cancellations" className="border-t border-border pt-8">
+          <h2 id="cancellations" className="scroll-mt-6 text-3xl">Cancellation Policy</h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            These cancellation terms apply to direct bookings with Creekside Lodge. If you booked through another site, check your reservation confirmation for the terms that apply.
+          </p>
+          {cancellationSections.map(({ heading, body }) => (
+            <div key={heading} className="mt-5">
+              <h3 className="mb-2 text-xl text-foreground!">{heading}</h3>
+              <p className="leading-relaxed text-muted-foreground">{body}</p>
+            </div>
+          ))}
+        </section>
+      </PolicyArticle>
     </InformationContent>
   );
 }

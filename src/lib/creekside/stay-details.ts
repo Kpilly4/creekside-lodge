@@ -24,7 +24,6 @@ type Listing = {
   checkInTimeStart?: number | null;
   checkInTimeEnd?: number | null;
   checkOutTime?: number | null;
-  cancellationPolicy?: string | null;
   city?: string | null;
   state?: string | null;
   publicAddress?: string | null;
@@ -150,7 +149,6 @@ export async function getStayDetails(option: StayOption) {
     squareFeet,
     checkIn: checkInStart && checkInEnd && checkInEnd !== checkInStart ? `${checkInStart} to ${checkInEnd}` : checkInStart,
     checkOut: hour(listing?.checkOutTime),
-    cancellationPolicy: listing?.cancellationPolicy?.trim().replace(/[_-]+/g, " "),
     location: normalizeLocation(listing),
   };
 }

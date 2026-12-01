@@ -5,9 +5,10 @@ type PolicyArticleProps = {
   title: string;
   introduction: ReactNode;
   sections: readonly { heading: string; body: ReactNode }[];
+  children?: ReactNode;
 };
 
-export function PolicyArticle({ title, introduction, sections }: PolicyArticleProps) {
+export function PolicyArticle({ title, introduction, sections, children }: PolicyArticleProps) {
   return (
     <article className="mx-auto max-w-2xl">
       <h1 className="text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.05]">{title}</h1>
@@ -19,6 +20,7 @@ export function PolicyArticle({ title, introduction, sections }: PolicyArticlePr
             <p className="leading-relaxed text-muted-foreground">{body}</p>
           </section>
         ))}
+        {children}
         <section>
           <h2 className="mb-2 text-2xl">Questions</h2>
           <p className="leading-relaxed text-muted-foreground">
