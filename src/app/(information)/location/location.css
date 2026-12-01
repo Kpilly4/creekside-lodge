@@ -1,0 +1,481 @@
+.v-classic .location-page :is(h1, h2, h3) {
+  text-transform: none;
+}
+
+.location-map-frame {
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #eeede3;
+}
+
+.location-map-dialog .location-map-expanded-canvas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.location-map-expanded-canvas .location-map-canvas {
+  width: min(100cqw, calc((100cqh - 2rem) * var(--location-map-ratio)));
+}
+
+@media (width < 768px) and (orientation: portrait) and (pointer: coarse) {
+  .location-map-dialog .location-map-expanded-canvas {
+    inset: 50% auto auto 50%;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+.location-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  --map-land: #eeede3;
+  --map-forest: #dce2d0;
+  --map-parks: #cddac0;
+  --map-water: #bfd4d9;
+  --map-water-text: #345d66;
+  --map-road: #fffcf6;
+  --map-road-edge: #d8cbb3;
+  --map-main-street: #d9bf91;
+  --map-line: #676b59;
+}
+
+.location-map-forest { fill: var(--map-forest); }
+.location-map-parks { fill: var(--map-parks); }
+.location-map-water { fill: var(--map-water); }
+
+.location-map :is(path, line):not(.location-map-forest, .location-map-parks, .location-map-water) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.location-map-creeks {
+  fill: none;
+  stroke: var(--map-water);
+  stroke-width: 5;
+}
+
+.location-map-railway {
+  fill: none;
+  stroke: var(--map-line);
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.location-map-minor-roads {
+  fill: none;
+  stroke: var(--map-road);
+  stroke-width: 3;
+}
+
+.location-map-major-roads {
+  fill: none;
+  stroke: var(--map-road);
+  stroke-width: 5.5;
+}
+
+.location-map-highway {
+  fill: none;
+  stroke: var(--map-road-edge);
+  stroke-width: 4;
+}
+
+.location-map-main-street {
+  fill: none;
+  stroke: var(--map-main-street);
+  stroke-width: 5;
+}
+
+.location-map-bridge {
+  fill: none;
+  stroke: var(--map-main-street);
+  stroke-width: 6;
+}
+
+.location-map-footbridge {
+  stroke: #d7b266;
+  stroke-width: 13;
+}
+
+.location-map-creek-footbridge {
+  stroke: #cf894b;
+}
+
+.location-map path.location-map-west-footbridges {
+  stroke-linecap: butt;
+}
+
+.location-map-road-bridge {
+  fill: none;
+  stroke: var(--map-road-edge);
+  stroke-width: 10;
+}
+
+.location-map-creek-crossing {
+  stroke-width: 3;
+}
+
+.location-map-paths {
+  fill: none;
+  stroke: var(--map-line);
+  stroke-opacity: 0.65;
+  stroke-width: 1.7;
+  stroke-dasharray: 3 4;
+}
+
+.location-map-label {
+  fill: var(--map-line);
+  stroke: var(--map-land);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.location-map-water-label {
+  fill: var(--map-water-text);
+  stroke: var(--map-water);
+  font-style: italic;
+}
+
+.location-map-compass,
+.location-map-scale {
+  fill: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.location-map-scale path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.location-map-lodge path {
+  fill: var(--footer);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.location-map-lodge .location-map-lodge-leader {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.75;
+}
+
+.location-map-lodge text {
+  fill: var(--foreground);
+  stroke: var(--map-land);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--display-font);
+  font-size: 23px;
+  font-weight: 650;
+}
+
+.location-map-pin-stem {
+  stroke: var(--map-line);
+  stroke-width: 1.4;
+}
+
+.location-map-pin-anchor {
+  fill: var(--map-line);
+  stroke: var(--map-land);
+  stroke-width: 1.2;
+}
+
+.location-map-feature {
+  --trail-color: #567761;
+}
+
+.location-map-feature :is(.location-map-trail-outline, .location-map-trail-line, .location-map-trail-hit) {
+  fill: none;
+}
+
+.location-map-trail-outline {
+  stroke: var(--card);
+  stroke-width: 6.5;
+}
+
+.location-map-trail-line {
+  stroke: var(--trail-color);
+  stroke-width: 3.5;
+}
+
+.location-map-feature[data-surface="paved"] {
+  --trail-color: #396d76;
+}
+
+.location-map-feature[data-connector="true"] {
+  --trail-color: #637765;
+}
+
+.location-map-feature[data-connector="true"] .location-map-trail-outline {
+  stroke-width: 4.5;
+}
+
+.location-map-feature[data-connector="true"] .location-map-trail-line {
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.location-map-trail-hit {
+  stroke: transparent;
+  stroke-width: 20;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.location-map-feature:is([data-preview="true"], :has(:where(.location-map-feature-trigger:focus-visible))) .location-map-trail-line {
+  stroke: var(--footer);
+  stroke-width: 4.5;
+}
+
+.location-map-feature[data-open="true"] .location-map-trail-outline {
+  stroke-width: 12;
+}
+
+.location-map-feature[data-open="true"] .location-map-trail-line {
+  stroke: var(--footer);
+  stroke-width: 8;
+}
+
+.location-map-feature-area {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: none;
+}
+
+.location-map-feature-area-hit {
+  fill: transparent;
+  pointer-events: fill;
+  cursor: pointer;
+}
+
+.location-map-feature[data-bike="true"] .location-map-feature-area {
+  fill: var(--map-parks);
+  stroke: var(--trail-color);
+  stroke-width: 1;
+}
+
+.location-map-feature[data-preview="true"] .location-map-feature-area {
+  fill: var(--trail-color);
+  fill-opacity: 0.16;
+  stroke: var(--trail-color);
+  stroke-width: 1.5;
+}
+
+.location-map-feature[data-open="true"] .location-map-feature-area {
+  fill: var(--trail-color);
+  fill-opacity: 0.32;
+  stroke: var(--trail-color);
+  stroke-width: 2.5;
+}
+
+.location-map-feature .location-map-feature-trigger {
+  border: 1.5px solid var(--card);
+  background: var(--trail-color);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+
+.location-map-feature .location-map-feature-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--footer);
+  outline-offset: -2px;
+}
+
+.location-map-feature[data-kind="trail"] .location-map-feature-trigger {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.location-map-feature[data-kind="building"] {
+  --trail-color: #476772;
+}
+
+.location-map-feature[data-kind="building"][data-hospital="true"] {
+  --trail-color: #835550;
+}
+
+.location-map-feature[data-kind="building"] .location-map-feature-area {
+  fill: var(--trail-color);
+  fill-opacity: 0.28;
+  stroke: var(--trail-color);
+  stroke-width: 1.5;
+}
+
+.location-map-feature[data-kind="building"]:is([data-preview="true"], [data-open="true"], :focus-within) .location-map-feature-area {
+  fill-opacity: 0.46;
+  stroke-width: 2;
+}
+
+.location-map-feature[data-hospital="true"] .location-map-feature-trigger,
+.location-map-feature[data-hospital="true"] .location-map-feature-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border: 0;
+  background: transparent;
+  color: var(--trail-color);
+}
+
+.location-map-hover-label {
+  animation: none;
+  pointer-events: none;
+}
+
+.location-map-pin {
+  cursor: pointer;
+}
+
+.location-map-pin:focus-visible {
+  outline-offset: -2px;
+}
+
+.location-map-pin-dot {
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.location-map-pin-dot:has(svg) {
+  width: 27px;
+  height: 27px;
+}
+
+.location-map-pin:is(:hover, :focus-visible) .location-map-pin-dot {
+  background: var(--accent-foreground);
+}
+
+.location-map-pin[aria-expanded="true"] .location-map-pin-dot {
+  background: var(--footer);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.location-map-popover {
+  font-family: var(--text-font);
+  animation: none;
+}
+
+.location-map-popover-name {
+  font-family: var(--display-font);
+  font-weight: 450;
+}
+
+.location-map-popover-arrow {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1px;
+}
+
+.location-map-labeled-pin {
+  width: max-content;
+  gap: 8px;
+  padding-inline: 4px;
+  pointer-events: auto;
+}
+
+.location-map-pin-label {
+  color: var(--foreground);
+  -webkit-text-stroke: 4px var(--map-land);
+  paint-order: stroke fill;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.location-map-onward rect {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.location-map-onward path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.location-map-onward line {
+  stroke: var(--border);
+}
+
+.location-map-onward .location-map-onward-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.location-map-onward a:is(:hover, :focus-visible) .location-map-onward-hit {
+  fill: var(--secondary);
+}
+
+.location-map-onward text {
+  fill: var(--foreground);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.location-map-onward .location-map-onward-time {
+  fill: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.location-map-labeled-pin:is(:hover, :focus-visible) .location-map-pin-label,
+.location-map-onward a:is(:hover, :focus-visible) text:first-of-type {
+  text-decoration: underline;
+}
+
+@media (width < 640px) {
+  .location-map :is(.location-map-label, .location-map-scale, .location-map-pin-dot svg, .location-map-feature-trigger svg) {
+    display: none;
+  }
+
+  .location-map-expanded-canvas :is(.location-map-pin-dot, .location-map-feature-trigger) svg {
+    display: block;
+  }
+
+  .location-map-expanded-canvas .location-map .location-map-label {
+    display: block;
+  }
+
+  .location-map-feature[data-kind="building"] .location-map-feature-trigger svg {
+    display: block;
+  }
+
+  .location-map-lodge text {
+    font-size: 38px;
+  }
+
+  .location-map-compass {
+    font-size: 29px;
+  }
+
+  .location-map .location-map-labeled-pin .location-map-pin-dot svg {
+    display: block;
+  }
+
+  .location-map-pin-label {
+    font-size: 25px;
+  }
+
+  .location-map-trail-hit {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 10px;
+  }
+
+  .location-map-feature[data-surface] .location-map-trail-hit {
+    stroke-width: 5px;
+  }
+}
