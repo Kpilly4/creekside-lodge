@@ -18,7 +18,10 @@ import { BookingDateField } from "@/components/forms/BookingDateField";
 import { BookingProvider, useBookingDrawer } from "@/components/forms/booking/BookingProvider";
 import { AvailabilityBar, BookingReserveButton } from "@/components/forms/booking/BookingControls";
 import { CreeksideWordmark } from "@/components/layouts/ListingBrand";
+import { LodgeFooter } from "@/components/layouts/LodgeFooter";
+import { LodgeNavigation } from "@/components/layouts/navigation/LodgeNavigation";
 import { MobileNavigation } from "@/components/layouts/navigation/MobileNavigation";
+import { lodgeNavLinks, lodgingLinks } from "@/components/layouts/navigation/lodge-links";
 import { ListingPhotoCarousel } from "@/components/sections/ListingPhotoCarousel";
 import { StayOptionsCarousel } from "@/components/sections/StayOptionsCarousel";
 import { Button } from "@/components/ui/button";
@@ -38,7 +41,7 @@ const body = "leading-8 text-muted-foreground";
 const button =
   "classic-button inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-medium tracking-wide text-primary-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-accent-foreground active:scale-[0.96]";
 
-const navLinks = [
+const logoPaletteNavLinks = [
   ["#lodge", "The lodge"],
   ["#bedrooms", "Bedrooms"],
   ["#outdoors", "Outdoors"],
@@ -48,7 +51,7 @@ const lodgingLinks = stayOptions.map(({ value, name }) => [`/stays/${value}`, na
 
 function ClassicMobileNavigation() {
   const { openDrawer } = useBookingDrawer();
-  return <MobileNavigation links={navLinks} lodgingLinks={lodgingLinks} onAvailability={(trigger) => openDrawer("arrival", undefined, trigger)} />;
+  return <MobileNavigation links={lodgeNavLinks} lodgingLinks={lodgingLinks} onAvailability={(trigger) => openDrawer("arrival", undefined, trigger)} />;
 }
 
 const outdoorSlides = [
@@ -133,8 +136,8 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
             <Image src="/images/creekside-mark.png" alt="" width={1448} height={1086} priority className="no-outline h-auto w-20" />
           )}
         </a>
-        <nav aria-label="Page sections" className="hidden gap-9 text-sm md:flex">
-          {navLinks.map(([href, text]) => (
+        {showWordmark ? <LodgeNavigation /> : <nav aria-label="Main navigation" className="hidden gap-4 text-sm md:flex lg:gap-9">
+          {logoPaletteNavLinks.map(([href, text]) => (
             <a
               key={href}
               href={href}
@@ -363,21 +366,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
         </section>
       </main>
 
-      <footer className="classic-home-footer page-gutter flex flex-col gap-2 bg-footer py-4 text-footer-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p className="eyebrow">{lodge.name}</p>
-        <nav aria-label="Lodging Options">
-          <ul className="flex flex-wrap items-center gap-x-3 text-sm">
-            {lodgingLinks.map(([href, label], index) => (
-              <li key={href} className="flex items-center gap-3">
-                {index > 0 && <span aria-hidden="true" className="text-footer-foreground/50">|</span>}
-                <Link href={href} className="inline-block py-2 underline-offset-4 hover:underline">
-                  {label === "Full House" ? "The Full House" : label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </footer>
+      <LodgeFooter className="classic-home-footer" />
     </div>
   );
 }
