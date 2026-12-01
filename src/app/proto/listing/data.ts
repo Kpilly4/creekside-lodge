@@ -2,6 +2,7 @@
 // placeholder until the Hostaway API supplies real rates.
 
 import { photos, type Photo } from "@/lib/content/photography";
+import type { StayKey } from "@/lib/creekside/booking-rules";
 export { photos, type Photo } from "@/lib/content/photography";
 
 export const lodge = {
@@ -25,9 +26,10 @@ export type Room = {
   photo: Photo | null;
 };
 
-export const rooms: Room[] = [
+export const bedrooms = [
   {
     name: "Bedroom 1",
+    suite: "suite-b",
     beds: "1 king",
     inBeds: 2,
     onSofaBeds: 0,
@@ -36,6 +38,7 @@ export const rooms: Room[] = [
   },
   {
     name: "Bedroom 2",
+    suite: "suite-b",
     beds: "1 king",
     inBeds: 2,
     onSofaBeds: 0,
@@ -44,14 +47,16 @@ export const rooms: Room[] = [
   },
   {
     name: "Bedroom 3",
-    beds: "Twin XL over queen bunk, 1 sofa bed",
+    suite: "suite-b",
+    beds: "Twin XL over queen bunk, 1 queen sofa bed",
     inBeds: 3,
     onSofaBeds: 2,
-    note: "The bunk room, with its own sofa, table and television.",
+    note: "The bunk room has its own table and TV.",
     photo: photos.bedroom3,
   },
   {
     name: "Bedroom 4",
+    suite: "suite-a",
     beds: "1 king",
     inBeds: 2,
     onSofaBeds: 0,
@@ -60,12 +65,17 @@ export const rooms: Room[] = [
   },
   {
     name: "Bedroom 5",
+    suite: "suite-a",
     beds: "1 queen",
     inBeds: 2,
     onSofaBeds: 0,
     note: "Two armchairs and a straight view of the peaks.",
     photo: photos.bedroom5,
   },
+] satisfies (Room & { suite: Exclude<StayKey, "full-house"> })[];
+
+export const rooms: Room[] = [
+  ...bedrooms,
   {
     name: "Living room 1",
     beds: "1 sofa bed",
@@ -92,7 +102,6 @@ export const rooms: Room[] = [
   },
 ];
 
-export const bedrooms = rooms.slice(0, 5);
 
 export const amenityGroups = [
   {

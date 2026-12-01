@@ -24,8 +24,10 @@ import { MobileNavigation } from "@/components/layouts/navigation/MobileNavigati
 import { lodgeNavLinks, lodgingLinks } from "@/components/layouts/navigation/lodge-links";
 import { ListingPhotoCarousel } from "@/components/sections/ListingPhotoCarousel";
 import { StayOptionsCarousel } from "@/components/sections/StayOptionsCarousel";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { stayOptions } from "@/lib/content/stays";
+import { stayNames } from "@/lib/creekside/booking-rules";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { sourceSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -46,9 +48,8 @@ const logoPaletteNavLinks = [
   ["#bedrooms", "Bedrooms"],
   ["#outdoors", "Outdoors"],
   ["#amenities", "Amenities"],
+  ["/location", "Location"],
 ] as const;
-const lodgingLinks = stayOptions.map(({ value, name }) => [`/stays/${value}`, name] as const);
-
 function ClassicMobileNavigation() {
   const { openDrawer } = useBookingDrawer();
   return <MobileNavigation links={lodgeNavLinks} lodgingLinks={lodgingLinks} onAvailability={(trigger) => openDrawer("arrival", undefined, trigger)} />;
@@ -59,6 +60,23 @@ const outdoorSlides = [
   { photo: photos.firePit },
   { photo: photos.aerialLawn },
   { photo: photos.aerialCreek },
+];
+
+const outdoorLinks = [
+  ["/stays/full-house", "View Full House"],
+  ["/stays/suite-b", "View Suite B"],
+  ["/location", "Explore Location"],
+] as const;
+
+const sleepingSpaces = [
+  ...bedrooms,
+  {
+    name: "More Sleeping Space",
+    suite: undefined,
+    beds: "3 queen sofa beds",
+    note: "One in each suite’s living area, plus a third in a separate common area included with the Full House.",
+    photo: photos.livingWindows,
+  },
 ];
 
 const features: { icon: LucideIcon; title: string; text: string }[] = [
@@ -89,7 +107,7 @@ const features: { icon: LucideIcon; title: string; text: string }[] = [
   },
   {
     icon: Mountain,
-    title: "Rockies from every bedroom",
+    title: "Views From Every Bedroom",
     text: "Five bedrooms, each with a mountain view.",
   },
 ];
@@ -146,7 +164,7 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
               {text}
             </a>
           ))}
-        </nav>
+        </nav>}
         {palette === "original" ? <div className="flex items-center gap-2">
           <BookingReserveButton badge className={cn(button, "max-sm:px-4")}>Book</BookingReserveButton>
           <ClassicMobileNavigation />
@@ -274,8 +292,8 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
               <p className="eyebrow text-primary">Bedrooms</p>
               <h2 className={`${heading} mt-5`}>Five bedrooms, every one with a view</h2>
               <p className={`${body} mt-6`}>
-                {lodge.beds} beds across five bedrooms and {lodge.baths} bathrooms. Four sofa beds,
-                in Bedroom 3, both living rooms and the common area, bring the lodge to sixteen.
+                The Full House sleeps up to {lodge.guests}, with {lodge.beds} beds including sofa beds and {lodge.baths} bathrooms.
+                Two of the five bedrooms are in Suite A and three are in Suite B.
               </p>
             </div>
             <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -297,6 +315,18 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
                 </li>
               ))}
             </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {stayOptions.map(({ value, name }) => (
+                <Button
+                  key={value}
+                  asChild
+                  variant={value === "full-house" ? "default" : "outline"}
+                  className={cn("h-11 px-5 shadow-none", value === "full-house" ? "classic-button" : "border-primary bg-transparent text-primary")}
+                >
+                  <Link href={`/stays/${value}`}>{value === "full-house" ? `More ${name}` : `See ${name}`}</Link>
+                </Button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -310,14 +340,13 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
               with mountain views. Come evening, fire up the grill and pull up a chair by the fire
               pit on the stone patio beneath the evergreens.
             </p>
-            {palette === "original" ? <div className="mt-8 grid w-fit grid-cols-1 gap-3 min-[320px]:grid-cols-2">
-              <Button asChild variant="outline" className="h-12 rounded-sm border-border bg-transparent px-4 font-normal shadow-none">
-                <Link href="/stays/full-house">View Full House</Link>
-              </Button>
-              <Button asChild variant="outline" className="h-12 rounded-sm border-border bg-transparent px-4 font-normal shadow-none">
-                <Link href="/stays/suite-b">View Suite B</Link>
-              </Button>
-            </div> : <Button asChild className={`${button} mt-8 rounded-sm motion-reduce:transition-none`}>
+            {palette === "original" ? <div className="mt-8 flex flex-wrap gap-3">
+              {outdoorLinks.map(([href, label]) => (
+                <Button key={href} asChild variant="outline" className="h-12 rounded-(--control-radius) border-border bg-transparent px-4 font-normal shadow-none">
+                  <Link href={href}>{label}</Link>
+                </Button>
+              ))}
+            </div> : <Button asChild className={`${button} mt-8 rounded-(--control-radius) motion-reduce:transition-none`}>
               <a href="#reserve" onClick={() => setAccommodation("full-house")}>
                 Reserve Full House
               </a>
@@ -357,12 +386,22 @@ function ClassicPage({ palette = "original", initialAccommodation = "full-house"
           <h2 className="mx-auto mt-5 max-w-[20ch] text-[clamp(2.25rem,4.5vw,4rem)] leading-[1.05] tracking-[-0.025em]">
             Your group’s place in the mountains <span className="italic">is waiting</span>
           </h2>
-          {palette === "original" ? <BookingReserveButton className="classic-button classic-availability classic-final-availability mt-10 h-12 rounded-sm bg-primary-foreground px-8 text-sm font-medium tracking-wide text-accent-foreground">Check Availability</BookingReserveButton> : <a
-            href="#reserve"
-            className="classic-button classic-availability classic-final-availability mt-10 inline-flex h-12 items-center justify-center bg-primary-foreground px-8 text-sm font-medium tracking-wide text-accent-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.96]"
-          >
-            Check Availability
-          </a>}
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            {palette === "original" ? <BookingReserveButton className="classic-button classic-availability classic-final-availability h-12 rounded-(--control-radius) bg-primary-foreground px-8 text-sm font-medium tracking-wide text-accent-foreground">Check Availability</BookingReserveButton> : <a
+              href="#reserve"
+              className="classic-button classic-availability classic-final-availability inline-flex h-12 items-center justify-center bg-primary-foreground px-8 text-sm font-medium tracking-wide text-accent-foreground transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.96]"
+            >
+              Check Availability
+            </a>}
+            {[
+              { href: "/location", label: "Explore Location" },
+              { href: "/contact", label: "Contact" },
+            ].map(({ href, label }) => (
+              <Button key={href} asChild variant="outline" className="h-12 border-primary-foreground/60 bg-transparent px-8 tracking-wide text-primary-foreground shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:ring-primary-foreground/75">
+                <Link href={href}>{label}</Link>
+              </Button>
+            ))}
+          </div>
         </section>
       </main>
 
