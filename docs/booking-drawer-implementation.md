@@ -1,6 +1,6 @@
 # Classic booking drawer
 
-The homepage, Classic prototype (`/proto/listing?v=2`), and stay detail pages use the same Vaul bottom drawer. The homepage opens it from Reserve, Check Availability, Reserve Full House, and the booking bar's calendar icons. Each stay page opens the drawer in place with that stay selected. Date text in the bar accepts ISO dates and month names with an explicit year. It validates syntax, past dates, date order, and the 90-night limit. The drawer checks live availability and stay restrictions.
+The homepage and stay detail pages use the same Vaul bottom drawer. The homepage opens it from Reserve, Check Availability, Reserve Full House, and the booking bar's calendar icons. Each stay page opens the drawer in place with that stay selected. Date text in the bar accepts ISO dates and month names with an explicit year. It validates syntax, past dates, date order, and the 90-night limit. The drawer checks live availability and stay restrictions.
 
 The fixed header contains Check Availability, the lodging tabs, the Guests dropdown, and Close. The active lodging tab has a mallard-green underline. Clear and Book sit side by side in the footer. While choosing checkout, the prompt and any prospective night count appear at the bottom right of the calendar area, above the footer.
 

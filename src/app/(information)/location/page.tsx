@@ -37,7 +37,7 @@ export default function LocationPage() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-[clamp(2rem,10vw,2.75rem)] leading-[1.05] sm:text-[clamp(2.75rem,6vw,4.5rem)]">Location</h1>
-              <a href={lodgeGoogleMapsHref} target="_blank" rel="noopener" className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-medium text-(--mallard-green) underline underline-offset-4 hover:text-foreground sm:text-base">
+              <a href={lodgeGoogleMapsHref} target="_blank" rel="noopener" className="relative mt-2.5 inline-flex items-center gap-1.5 text-sm font-medium before:absolute before:inset-x-0 before:-inset-y-2.5 text-(--mallard-green) underline underline-offset-4 hover:text-foreground sm:text-base">
                 701 Mallard Alley, Canmore, AB
                 <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
               </a>
@@ -53,21 +53,21 @@ export default function LocationPage() {
               ))}
             </ul>
           </div>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-[70ch] text-lg leading-relaxed text-muted-foreground">
             We sit beside Policeman’s Creek on a quiet stretch of downtown Canmore, just a few minutes on foot from Main Street.
             Park at the lodge when you arrive and leave the car there. Walk out for coffee, stop in at the local shops or spend
             an afternoon at the spa. Stay downtown as long as you like over dinner. The walk home is short, and the sound of the
             creek is waiting when you get back.
           </p>
           <h2 className="mt-7 text-2xl md:text-3xl">Winter</h2>
-          <p className="mt-2 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-[70ch] text-lg leading-relaxed text-muted-foreground">
             You could ski Lake Louise one day and Banff’s Sunshine Village the next, with Nakiska and Mt. Norquay still to come.
             Pick up rentals or get a last-minute ski or snowboard tune in town before you head out. The Canmore Nordic
             Centre is a short drive for a day on cross-country skis. Back in town, crews regularly resurface the outdoor
             ice, and there’s almost always a game of shinny going at the boarded rinks at Larch and Cougar Creek.
           </p>
           <h2 className="mt-7 text-2xl md:text-3xl">Summer</h2>
-          <p className="mt-2 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-[70ch] text-lg leading-relaxed text-muted-foreground">
             The surrounding Rockies draw hikers, rock climbers and mountaineers from around the world, and the Ha Ling
             trailhead is a short drive from the lodge. For a day close to home, walk down to Riverside Park or follow
             the Bow River paths by bike to Three Sisters. If you’re here with little ones, good luck getting to every

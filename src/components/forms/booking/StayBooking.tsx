@@ -113,7 +113,7 @@ export function StayBooking({ stay, capacity, children }: StayBookingProps) {
             <p aria-live="polite" className="h-6 truncate text-xs leading-6 text-muted-foreground sm:text-sm">
               {error ? <span className="text-destructive">Check dates or quote.</span> : quote.data ? <BookingTotal quote={quote.data} /> : quote.loading ? "Confirming price…" : nights ? `${bookingNightsLabel(nights)} ▪ Prices in CAD` : "Prices in CAD"}
             </p>
-            <Button type="button" variant="link" aria-label={dateControlLabel} aria-haspopup="dialog" className="h-8 max-w-full justify-start gap-1.5 rounded-(--control-radius) px-0 has-[>svg]:px-0" onClick={(event) => {
+            <Button type="button" variant="link" aria-label={dateControlLabel} aria-haspopup="dialog" className="relative h-8 max-w-full justify-start gap-1.5 rounded-(--control-radius) px-0 before:absolute before:inset-x-0 before:-inset-y-1.5 has-[>svg]:px-0" onClick={(event) => {
               setPriceOpen(false);
               openDrawer(from && !to ? "departure" : "arrival", undefined, event.currentTarget);
             }}>

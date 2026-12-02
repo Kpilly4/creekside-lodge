@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { InformationContent } from "@/components/layouts/InformationContent";
 import { PolicyArticle } from "@/components/sections/PolicyArticle";
 
-export const metadata: Metadata = { title: "Privacy Policy | Creekside Lodge" };
+export const metadata: Metadata = {
+  title: "Privacy Policy | Creekside Lodge",
+  description: "How Creekside Lodge collects, uses and protects the information you share when you enquire or book.",
+};
 
 // Adapted from https://canmoreholidayrental.com/privacy/
 const sections = [

@@ -33,7 +33,7 @@ function PricedCalendarDay(props: ComponentProps<typeof DayButton>) {
     aria-label={`${props["aria-label"] || dateLabel(day)}${price !== undefined ? `, ${bookingMoney(price)} per night` : ""}${action}`}
     className="booking-calendar-day">
     <b data-today={props.modifiers.today || undefined} data-selected={props.modifiers.selected || undefined} className="booking-date-number relative text-sm font-normal">{props.day.date.getDate()}</b>
-    <small className="text-[10px] leading-none opacity-75">{price === undefined ? "—" : `$${Math.round(price).toLocaleString("en-CA")}`}</small>
+    <small className="text-[10px] leading-none tabular-nums opacity-75">{price === undefined ? "—" : `$${Math.round(price).toLocaleString("en-CA")}`}</small>
   </CalendarDayButton>;
 }
 

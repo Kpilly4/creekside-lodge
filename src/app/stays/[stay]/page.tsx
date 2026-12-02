@@ -8,8 +8,7 @@ import { StayDetails } from "@/components/sections/stay-detail/StayDetails";
 import { StayPhotoGallery } from "@/components/sections/stay-detail/StayPhotoGallery";
 import { stayOptions } from "@/lib/content/stays";
 import { getStayDetails } from "@/lib/creekside/stay-details";
-import { protoFontVariables } from "@/lib/fonts";
-import "@/app/proto/listing/proto.css";
+import { JsonLd, staySchema } from "@/lib/structured-data";
 
 type StayPageProps = { params: Promise<{ stay: string }> };
 
@@ -39,7 +38,8 @@ export default async function StayPage({ params }: StayPageProps) {
   ];
 
   return (
-    <div className={`${protoFontVariables} proto-stage v-classic min-h-svh`}>
+    <div className="site-shell min-h-svh">
+      <JsonLd data={{ "@context": "https://schema.org", ...staySchema(option, details) }} />
       <a href="#main" className="skip-link">Skip to content</a>
       <BookingProvider key={option.value} fixedStay={{ stay: option.value, capacity: details.guests }} renderDrawer={false}>
         <LodgeSubpageHeader />
@@ -59,7 +59,7 @@ export default async function StayPage({ params }: StayPageProps) {
           </div>
         </main>
       </BookingProvider>
-      <LodgeFooter currentStay={option.value} className="stay-page-footer pb-[calc(4.5rem_+_max(0.75rem,env(safe-area-inset-bottom)))] lg:pb-0" />
+      <LodgeFooter currentStay={option.value} className="pb-[calc(4.5rem_+_max(0.75rem,env(safe-area-inset-bottom)))] lg:pb-0" />
     </div>
   );
 }

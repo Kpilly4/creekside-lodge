@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CarouselApi } from "@/components/ui/carousel";
 import type { StayOption } from "@/lib/content/stays";
 
-const actionClass = "h-12 rounded-(--control-radius) px-4 text-sm tracking-wide shadow-none motion-reduce:transition-none";
+const actionClass = "h-12 rounded-(--control-radius) px-4 text-base shadow-none motion-reduce:transition-none";
 
 export function StayOptionsCarousel({ options }: { options: readonly [StayOption, ...StayOption[]] }) {
   const [api, setApi] = useState<CarouselApi>();
@@ -33,7 +33,7 @@ export function StayOptionsCarousel({ options }: { options: readonly [StayOption
   return (
     <section id="lodging-options" aria-labelledby="stay-options-title" className="page-gutter pb-8 md:pb-12">
       <p className="eyebrow text-primary">Lodge Options</p>
-      <h2 id="stay-options-title" className="mb-1 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] tracking-[-0.02em]">Choose The Right Option</h2>
+      <h2 id="stay-options-title" className="mb-1 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] tracking-[-0.01em]">Choose The Right Option</h2>
       <Tabs
         value={selected.value}
         onValueChange={(value) => {
@@ -66,13 +66,13 @@ export function StayOptionsCarousel({ options }: { options: readonly [StayOption
                     { label: "People", value: option.stats.guests },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex flex-col gap-1.5">
-                      <dt className="order-2 whitespace-nowrap text-[10px] uppercase tracking-[0.04em] sm:text-[11px]">{label}</dt>
+                      <dt className="order-2 whitespace-nowrap text-xs uppercase tracking-[0.08em]">{label}</dt>
                       <dd className="display text-[1.375rem] leading-none tabular-nums sm:text-[1.6875rem]">{value}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-3 flex-1 text-base leading-8 text-muted-foreground">{option.description}</p>
-                {option.accessNote && <p className="mt-2 text-xs italic leading-5 text-muted-foreground">* {option.accessNote}</p>}
+                <p className="mt-3 flex-1 text-lg leading-relaxed text-muted-foreground">{option.description}</p>
+                {option.accessNote && <p className="mt-2 text-sm leading-normal text-muted-foreground">* {option.accessNote}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Button asChild className={`classic-button ${actionClass} gap-3 has-[>svg]:pl-4`}>
                     <Link href={`/stays/${option.value}`}>View {option.name}<ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} /></Link>

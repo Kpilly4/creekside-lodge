@@ -21,7 +21,7 @@ const priorityAmenities = [
   "hot tub", "mountain view", "waterfront", "fire pit", "pool table",
   "kitchen", "free parking", "free wifi", "wireless", "air conditioning", "washing machine",
 ];
-const copyStyle = "space-y-3 text-base leading-7 text-muted-foreground";
+const copyStyle = "max-w-[70ch] space-y-3 text-lg leading-relaxed text-muted-foreground";
 
 function ListingCopy({ text }: { text: string }) {
   return <div className={copyStyle}>{text.split(/\r?\n\s*\r?\n/).map((paragraph, index) => {

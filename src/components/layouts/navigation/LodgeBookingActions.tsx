@@ -10,7 +10,7 @@ export function LodgeBookingActions() {
 
   return (
     <div className="flex items-center gap-2">
-      <BookingReserveButton badge className="classic-button h-12 px-7 tracking-wide max-sm:px-4">Book</BookingReserveButton>
+      <BookingReserveButton badge className="classic-button h-12 px-7 text-base max-sm:px-4">Book</BookingReserveButton>
       <MobileNavigation links={lodgeNavLinks} lodgingLinks={lodgingLinks} onAvailability={(trigger) => openDrawer("arrival", undefined, trigger)} />
     </div>
   );

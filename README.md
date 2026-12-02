@@ -34,7 +34,7 @@ npm run build
 The visual direction takes inspiration from [Annandale's Homestead page](https://www.annandale.com/accommodations/the-homestead). This is an initial scaffold, not a replica.
 
 - Warm ivory, olive, and stone colors.
-- Cormorant Garamond headings and Manrope body text, served locally through Fontsource.
+- Source Serif 4 headings and Source Sans 3 body text, loaded through `next/font`.
 - Generous spacing, fine borders, and small corner radii.
 - Semantic light and dark color tokens shared by Tailwind and future shadcn components. The default is light; the `.dark` class enables the alternate palette.
 

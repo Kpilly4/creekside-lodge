@@ -4,7 +4,10 @@ import { InformationContent } from "@/components/layouts/InformationContent";
 import { PolicyArticle } from "@/components/sections/PolicyArticle";
 import { getCancellationSections } from "@/lib/creekside/cancellation-policy";
 
-export const metadata: Metadata = { title: "Terms of Service and Cancellation Policy | Creekside Lodge" };
+export const metadata: Metadata = {
+  title: "Terms of Service and Cancellation Policy | Creekside Lodge",
+  description: "The terms for using the Creekside Lodge website and the cancellation policy for direct bookings.",
+};
 export const revalidate = 3600;
 
 // Adapted from https://canmoreholidayrental.com/terms/
@@ -15,15 +18,15 @@ const sections = [
   },
   {
     heading: "Reservations",
-    body: "Property information may change. Rates, taxes, fees and availability can change until confirmation. Your booking terms specify the applicable cancellation rules, refunds and house rules. If you book through another platform, its terms may also apply. Provide accurate reservation details and take responsibility for your group's conduct during the stay.",
+    body: "Property information may change. Rates, taxes, fees and availability can change until confirmation. Your booking terms specify the applicable cancellation rules, refunds and house rules. If you book through another platform, its terms may also apply. Provide accurate reservation details and take responsibility for your group’s conduct during the stay.",
   },
   {
     heading: "Website content",
-    body: "We own or license the site's text, images and branding. Ask for written permission before reproducing or distributing them.",
+    body: "We own or license the site’s text, images and branding. Ask for written permission before reproducing or distributing them.",
   },
   {
     heading: "Availability and liability",
-    body: "We provide the site as available, without warranties about its operation or the accuracy of its content. To the extent the law allows, we exclude liability for indirect, incidental and consequential losses related to the site's use.",
+    body: "We provide the site as available, without warranties about its operation or the accuracy of its content. To the extent the law allows, we exclude liability for indirect, incidental and consequential losses related to the site’s use.",
   },
   {
     heading: "Third-party services",
@@ -50,13 +53,13 @@ export default async function TermsPage() {
       >
         <section aria-labelledby="cancellations" className="border-t border-border pt-8">
           <h2 id="cancellations" className="scroll-mt-6 text-3xl">Cancellation Policy</h2>
-          <p className="mt-3 leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
             These cancellation terms apply to direct bookings with Creekside Lodge. If you booked through another site, check your reservation confirmation for the terms that apply.
           </p>
           {cancellationSections.map(({ heading, body }) => (
             <div key={heading} className="mt-5">
               <h3 className="mb-2 text-xl text-foreground!">{heading}</h3>
-              <p className="leading-relaxed text-muted-foreground">{body}</p>
+              <p className="text-lg leading-relaxed text-muted-foreground">{body}</p>
             </div>
           ))}
         </section>

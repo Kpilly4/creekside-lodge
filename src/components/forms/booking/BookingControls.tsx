@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { protoFontVariables } from "@/lib/fonts";
 import { MAX_BOOKING_GUESTS, addDays, nightCount, propertyToday, stayNames, type StayKey } from "@/lib/creekside/booking-rules";
 import { cn } from "@/lib/utils";
 import { useBookingDrawer } from "./BookingProvider";
@@ -22,7 +21,7 @@ export function BookingSelectField({ label, value, options, onChange, className 
     <label htmlFor={id} className="mb-2 block text-sm font-medium">{label}</label>
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className="w-full min-w-0 rounded-(--control-radius) border-input bg-background px-3 text-base shadow-none data-[size=default]:h-12"><SelectValue /></SelectTrigger>
-      <SelectContent position="popper" className={`${protoFontVariables} v-classic classic-booking-select z-[60] max-h-72 w-[var(--radix-select-trigger-width)] rounded-sm font-[family-name:var(--text-font)]`}>
+      <SelectContent position="popper" className="classic-booking-select z-[60] max-h-72 w-[var(--radix-select-trigger-width)] rounded-sm">
         {options.map((option) => <SelectItem key={option.value} value={option.value} className="min-h-10 text-base">{option.label}</SelectItem>)}
       </SelectContent>
     </Select>
@@ -83,7 +82,7 @@ export function AvailabilityBar() {
         setErrors({}); openDrawer(choice);
       }} />)}
       <BookingSelectField label="Guests" value={String(draft.guests)} options={guestChoices} onChange={(value) => update({ guests: Number(value) })} />
-      <Button type="submit" className="classic-button h-12 rounded-(--control-radius) px-7 text-sm">Check Availability</Button>
+      <Button type="submit" className="classic-button h-12 rounded-(--control-radius) px-7 text-base">Check Availability</Button>
     </div>
     {(["arrival", "departure"] as const).map((choice) => errors[choice] && <p key={choice} id={`${dateFieldId}-${choice}-error`} role="alert" className="mt-3 text-sm text-destructive">{errors[choice]}</p>)}
     </form>

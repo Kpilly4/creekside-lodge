@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { StayPhoto } from "@/lib/creekside/stay-details";
-import { protoFontVariables } from "@/lib/fonts";
 
 type StayPhotoGalleryProps = { photos: readonly StayPhoto[]; name: string };
 
@@ -60,7 +59,7 @@ export function StayPhotoGallery({ photos, name }: StayPhotoGalleryProps) {
     </div>
     <Dialog open={view !== null} onOpenChange={(open) => { if (!open) setView(null); }}>
       <DialogContent
-        className={`${protoFontVariables} proto-stage v-classic h-dvh max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 rounded-none border-0 p-0 shadow-none sm:max-w-none motion-reduce:animate-none`}
+        className="site-shell h-dvh max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 rounded-none border-0 p-0 shadow-none sm:max-w-none motion-reduce:animate-none"
         showCloseButton={false}
         onOpenAutoFocus={(event) => { event.preventDefault(); (view === "grid" ? title.current : gridButton.current)?.focus(); }}
         onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}

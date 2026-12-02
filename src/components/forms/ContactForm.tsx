@@ -1,13 +1,14 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-const topics = ["I'd like to book a stay", "I have a reservation", "Something else"];
-const field = "rounded-(--control-radius) bg-background text-base shadow-none md:text-base";
+const topics = ["I’d like to book a stay", "I have a reservation", "Something else"];
+const field = "rounded-(--control-radius) bg-card text-base shadow-none md:text-base";
 const formName = "contact";
 const formEndpoint = "/__forms.html";
 
@@ -42,18 +43,18 @@ export function ContactForm() {
   }
 
   return (
-    <form name={formName} action={formEndpoint} method="post" onSubmit={submitContact} className="grid gap-5 rounded-sm border border-border bg-card p-5 sm:grid-cols-2 md:p-7 lg:p-9">
+    <form name={formName} action={formEndpoint} method="post" onSubmit={submitContact} className="grid gap-5 sm:grid-cols-2">
       <input type="hidden" name="form-name" value={formName} />
       <div className="grid content-start gap-2">
-        <label htmlFor="contact-name" className="eyebrow">Name</label>
+        <label htmlFor="contact-name" className="text-sm font-medium">Your name</label>
         <Input id="contact-name" name="name" autoComplete="name" required readOnly={sending} maxLength={120} className={`${field} h-12`} />
       </div>
       <div className="grid content-start gap-2">
-        <label htmlFor="contact-email" className="eyebrow">Email</label>
+        <label htmlFor="contact-email" className="text-sm font-medium">Your email</label>
         <Input id="contact-email" name="email" type="email" autoComplete="email" required readOnly={sending} maxLength={254} className={`${field} h-12`} />
       </div>
       <div className="grid min-w-0 gap-2 sm:col-span-2">
-        <label htmlFor="contact-topic" className="eyebrow">What can we help with?</label>
+        <label htmlFor="contact-topic" className="text-sm font-medium">What can we help with?</label>
         <Select name="topic" value={topic} onValueChange={setTopic} disabled={sending}>
           <SelectTrigger id="contact-topic" className={`${field} w-full data-[size=default]:h-12`}>
             <SelectValue />
@@ -64,13 +65,13 @@ export function ContactForm() {
         </Select>
       </div>
       <div className="grid gap-2 sm:col-span-2">
-        <label htmlFor="contact-message" className="eyebrow">Message</label>
+        <label htmlFor="contact-message" className="text-sm font-medium">Message</label>
         <Textarea id="contact-message" name="message" required readOnly={sending} rows={6} maxLength={1500} className={`${field} field-sizing-fixed resize-y`} />
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2">
-        <Button type="submit" disabled={sending} className="min-h-11 w-fit rounded-(--control-radius) px-6">{sending ? "Sending…" : "Submit"}</Button>
-        <p role="status" className="text-sm text-primary">{status === "sent" ? "Thanks for reaching out. Your message was sent." : ""}</p>
-        {status === "error" && <p role="alert" className="text-sm text-destructive">Your message couldn’t be sent. Please try again.</p>}
+        <Button type="submit" disabled={sending} className="classic-button h-12 w-fit rounded-(--control-radius) px-7 text-base">{sending ? "Sending…" : "Send message"}</Button>
+        <p role="status" className={status === "sent" ? "flex items-center gap-2 text-base font-medium text-(--mallard-green)" : undefined}>{status === "sent" && <><Check aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />Thanks for reaching out. Your message was sent.</>}</p>
+        {status === "error" && <p role="alert" className="text-base text-destructive">Your message couldn’t be sent. Please try again.</p>}
       </div>
     </form>
   );

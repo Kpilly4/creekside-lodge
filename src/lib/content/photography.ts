@@ -1,7 +1,7 @@
 export type Photo = { src: string; alt: string; width: number; height: number };
 
 const photo = (file: string, alt: string, width = 1440, height = 960): Photo => ({
-  src: `/proto-listing/${file}.jpg`,
+  src: `/lodge/${file}.jpg`,
   alt,
   width,
   height,

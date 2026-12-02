@@ -8,8 +8,7 @@ import {
   Sheet, SheetClose, SheetContent, SheetDescription,
   SheetHeader, SheetTitle, SheetTrigger,
 } from "@/components/ui/sheet";
-import { protoFontVariables } from "@/lib/fonts";
-import { CreeksideWordmark, ListingBrand } from "@/components/layouts/ListingBrand";
+import { CreeksideWordmark } from "@/components/layouts/ListingBrand";
 import type { LodgeNavLink } from "./lodge-links";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -26,10 +25,7 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const openAvailabilityAfterClose = useRef(false);
-  const classic = !!lodgingLinks;
-  const availabilityClass = classic
-    ? "mt-4 h-16 w-full gap-3 rounded-(--control-radius) border-border bg-transparent px-5 text-sm font-normal uppercase tracking-[0.16em] text-foreground shadow-none hover:bg-foreground hover:text-card"
-    : "mt-6 h-22 w-full gap-3 rounded-(--control-radius) border-border bg-transparent px-5 text-lg font-normal uppercase tracking-[0.16em] text-foreground shadow-none hover:bg-foreground hover:text-card";
+  const availabilityClass = "mt-4 h-16 w-full gap-3 rounded-(--control-radius) border-border bg-transparent px-5 text-sm font-normal uppercase tracking-[0.16em] text-foreground shadow-none hover:bg-foreground hover:text-card";
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
@@ -41,8 +37,8 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button ref={triggerRef} type="button" variant="ghost" size="icon-lg" aria-label="Open navigation menu" className={cn("size-11 rounded-(--control-radius) md:hidden", classic && "-mr-4")}>
-          <Menu aria-hidden="true" className={classic ? "size-7" : "size-6"} strokeWidth={classic ? 1.5 : 1.25} />
+        <Button ref={triggerRef} type="button" variant="ghost" size="icon-lg" aria-label="Open navigation menu" className="-mr-4 size-11 rounded-(--control-radius) md:hidden">
+          <Menu aria-hidden="true" className="size-7" strokeWidth={1.5} />
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -57,10 +53,10 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
             onAvailability?.(trigger);
           }
         }}
-        className={cn(protoFontVariables, "proto-stage w-full gap-0 overflow-y-auto border-0 px-6 shadow-none sm:max-w-none motion-reduce:animate-none motion-reduce:transition-none", classic ? "v-classic" : "v-atelier")}
+        className="site-shell w-full gap-0 overflow-y-auto border-0 px-6 shadow-none sm:max-w-none motion-reduce:animate-none motion-reduce:transition-none"
       >
-        <SheetHeader className={cn("relative items-start py-7 pr-14 pl-0 text-left", !classic && "border-b border-border")}>
-          <SheetTitle className="font-normal">{classic ? <CreeksideWordmark /> : <ListingBrand />}</SheetTitle>
+        <SheetHeader className="relative items-start py-7 pr-14 pl-0 text-left">
+          <SheetTitle className="font-normal"><CreeksideWordmark /></SheetTitle>
           <SheetDescription className="sr-only">Navigate Creekside Lodge</SheetDescription>
           <SheetClose asChild>
             <button type="button" aria-label="Close navigation menu" className="absolute right-0 top-5 inline-flex size-11 items-center justify-center transition-colors hover:text-primary">
@@ -68,10 +64,10 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
             </button>
           </SheetClose>
         </SheetHeader>
-        <nav aria-label="Mobile navigation" className={classic ? "pt-3" : "py-5"}>
+        <nav aria-label="Mobile navigation" className="pt-3">
           {links.map(([href, label]) => href ? (
             <SheetClose key={href} asChild>
-              <Link href={href} aria-current={pathname === href ? "page" : undefined} className={cn("block border-b border-border uppercase tracking-[0.04em] underline-offset-4 transition-colors hover:text-primary aria-[current=page]:underline", classic ? "py-4 text-xl last:border-b-0 aria-[current=page]:text-(--mallard-green)" : "py-6 text-2xl")}>{label}</Link>
+              <Link href={href} aria-current={pathname === href ? "page" : undefined} className="block border-b border-border py-4 text-xl uppercase tracking-[0.04em] underline-offset-4 transition-colors last:border-b-0 hover:text-primary aria-[current=page]:text-(--mallard-green) aria-[current=page]:underline">{label}</Link>
             </SheetClose>
           ) : lodgingLinks && (
             <div key={label} className="border-b border-border pt-4 pb-3">

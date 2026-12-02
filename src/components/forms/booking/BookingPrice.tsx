@@ -23,7 +23,7 @@ export function PriceDetailsButton({ disabled, buttonRef }: { disabled: boolean;
 
 export function BookingTotal({ quote }: { quote: BookingQuote }) {
   return <>
-    <span className="mr-1.5 font-[family-name:var(--display-font)] text-base text-foreground min-[380px]:text-xl">{bookingMoney(quote.total, quote.currency)}</span>
+    <span className="mr-1.5 font-[family-name:var(--display-font)] text-base text-foreground tabular-nums min-[380px]:text-xl">{bookingMoney(quote.total, quote.currency)}</span>
     {bookingNightsLabel(quote.nights)}
   </>;
 }
@@ -40,7 +40,7 @@ export function PriceBreakdown({ quote }: { quote: BookingQuote }) {
     </div>)}
     <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4 text-base">
       <dt>Total <span className="text-xs text-muted-foreground">{quote.currency}</span></dt>
-      <dd className="shrink-0 font-[family-name:var(--display-font)] text-3xl">{bookingMoney(quote.total, quote.currency)}</dd>
+      <dd className="shrink-0 font-[family-name:var(--display-font)] text-3xl tabular-nums">{bookingMoney(quote.total, quote.currency)}</dd>
     </div>
     {rows.filter((item) => !item.included).map((item) => <div key={item.key} className="flex justify-between gap-3 text-muted-foreground">
       <dt>{item.label.toLowerCase() === "damage deposit" ? "Refundable damage deposit" : `${item.label} (separate)`}</dt>

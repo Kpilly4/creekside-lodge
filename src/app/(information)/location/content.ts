@@ -1,3 +1,5 @@
+import { lodgeContact } from "@/lib/content/contact";
+
 export type Coordinates = readonly [longitude: number, latitude: number];
 
 export type Place = {
@@ -16,7 +18,7 @@ type PlaceGroup = {
   places: readonly Place[];
 };
 
-export const lodgeCoordinates: Coordinates = [-115.3586638, 51.0911168];
+export const lodgeCoordinates: Coordinates = lodgeContact.coordinates;
 export const lodgeGoogleMapsHref = `https://www.google.com/maps/search/?api=1&query=${lodgeCoordinates[1]},${lodgeCoordinates[0]}`;
 
 // Walking distances use Valhalla pedestrian routes from the lodge's Mallard Alley access.

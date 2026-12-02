@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { protoFontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 type StayLocationDrawerProps = {
@@ -27,8 +26,7 @@ export function StayLocationDrawer({ name, address, mapQuery }: StayLocationDraw
         </Button>
       </SheetTrigger>
       <SheetContent side="right" showCloseButton={false} className={cn(
-        protoFontVariables,
-        "proto-stage v-classic w-full gap-0 border-border shadow-none motion-reduce:animate-none motion-reduce:transition-none",
+        "site-shell w-full gap-0 border-border shadow-none motion-reduce:animate-none motion-reduce:transition-none",
         expanded ? "border-l-0 sm:max-w-none" : "sm:max-w-2xl",
       )}>
         <SheetHeader className="shrink-0 gap-2 border-b border-border px-4 py-4 text-left sm:px-6">

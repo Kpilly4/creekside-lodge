@@ -6,7 +6,6 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { protoFontVariables } from "@/lib/fonts";
 import { bookingCapacityMessage, stayNames, type StayKey } from "@/lib/creekside/booking-rules";
 import { useBookingDrawer } from "./BookingProvider";
 import { BookingSelectField, guestChoices } from "./BookingControls";
@@ -94,7 +93,7 @@ export function BookingDrawer({ pageQuote }: BookingDrawerProps) {
       </Collapsible>
   </>;
   return <Drawer open={open} onOpenChange={(nextOpen) => { setOpen(nextOpen); if (!nextOpen) setExpandedQuote(undefined); }} direction="bottom" handleOnly autoFocus shouldScaleBackground={false}>
-    <DrawerContent className={`${protoFontVariables} v-classic booking-drawer mx-auto w-full max-w-[54rem] overflow-hidden border-border bg-background text-foreground data-[vaul-drawer-direction=bottom]:h-[min(calc(100dvh-12px),42rem)] data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-12px)] data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:rounded-t-[1rem] max-sm:data-[vaul-drawer-direction=bottom]:h-[calc(81dvh+20px)] max-sm:data-[vaul-drawer-direction=bottom]:max-h-[calc(81dvh+20px)] lg:max-w-[52.5rem]`} onEscapeKeyDown={(event) => { if (detailsOpen) { event.preventDefault(); closeDetails(); } }} onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
+    <DrawerContent className={`booking-drawer mx-auto w-full max-w-[54rem] overflow-hidden border-border bg-background text-foreground data-[vaul-drawer-direction=bottom]:h-[min(calc(100dvh-12px),42rem)] data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-12px)] data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:rounded-t-[1rem] max-sm:data-[vaul-drawer-direction=bottom]:h-[calc(81dvh+20px)] max-sm:data-[vaul-drawer-direction=bottom]:max-h-[calc(81dvh+20px)] lg:max-w-[52.5rem]`} onEscapeKeyDown={(event) => { if (detailsOpen) { event.preventDefault(); closeDetails(); } }} onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
       <Tabs value={draft.stay} onValueChange={(value) => { update({ stay: value as StayKey }); range.setMessage(""); range.setPreview(undefined); }} className="relative min-h-0 flex-1 gap-0" onKeyDown={(event) => { if (event.key.startsWith("Arrow") || /^[1-4]$/.test(event.key)) event.stopPropagation(); }}>{content}</Tabs>
     </DrawerContent>
   </Drawer>;

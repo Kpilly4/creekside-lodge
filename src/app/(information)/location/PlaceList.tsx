@@ -1,7 +1,7 @@
 import { ArrowUpRight, Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { sourceSans, sourceSerif } from "@/lib/fonts";
+import { newsreader, sourceSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { getDirections, type Place } from "./content";
 
@@ -34,12 +34,12 @@ export function PlaceList({ items, className }: PlaceListProps) {
             <div className="flex shrink-0 gap-1">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon" aria-label={`About ${name}`} className="text-primary hover:bg-secondary">
+                  <Button type="button" variant="ghost" size="icon-lg" aria-label={`About ${name}`} className="text-primary hover:bg-secondary">
                     <Ellipsis aria-hidden="true" />
                   </Button>
                 </DialogTrigger>
                 <DialogContent className={`${sourceSans.className} gap-3 rounded-(--subtle-radius) border-border bg-card p-5 text-card-foreground shadow-sm sm:max-w-sm sm:p-6 motion-reduce:animate-none`}>
-                  <DialogTitle className={`${sourceSerif.className} pr-7 text-2xl leading-tight font-normal`}>{name}</DialogTitle>
+                  <DialogTitle className={`${newsreader.className} pr-7 text-2xl leading-tight font-normal`}>{name}</DialogTitle>
                   <p className="text-sm text-muted-foreground">{address} · {travelEstimate}</p>
                   <DialogDescription className="text-base leading-relaxed text-card-foreground">{detail}</DialogDescription>
                   <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-3">
@@ -54,7 +54,7 @@ export function PlaceList({ items, className }: PlaceListProps) {
                   </div>
                 </DialogContent>
               </Dialog>
-              <Button asChild variant="ghost" size="icon" className="text-primary hover:bg-secondary">
+              <Button asChild variant="ghost" size="icon-lg" className="text-primary hover:bg-secondary">
                 <a href={directions} target="_blank" rel="noopener" aria-label={`${drive ? "Driving" : "Walking"} directions to ${name}`}>
                   <ArrowUpRight aria-hidden="true" />
                 </a>

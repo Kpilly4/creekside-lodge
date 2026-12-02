@@ -5,7 +5,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { PopoverContent } from "@/components/ui/popover";
-import { sourceSans, sourceSerif } from "@/lib/fonts";
+import { newsreader, sourceSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 type LocationMapPopoverProps = {
@@ -26,8 +26,8 @@ export function LocationMapPopover({ name, closeLabel, links, children, onCloseA
       onCloseAutoFocus={onCloseAutoFocus}
       className={cn(
         sourceSans.variable,
-        sourceSerif.variable,
-        "v-classic location-map-popover relative w-72 max-w-[var(--radix-popover-content-available-width)] rounded-sm border-border bg-card p-4 text-card-foreground shadow-sm",
+        newsreader.variable,
+        "location-map-popover relative w-72 max-w-[var(--radix-popover-content-available-width)] rounded-sm border-border bg-card p-4 text-card-foreground shadow-sm",
       )}
     >
       <PopoverPrimitive.Close asChild>

@@ -1,9 +1,7 @@
-// Throwaway prototype content. Facts come from the Airbnb listing; pricing is a
-// placeholder until the Hostaway API supplies real rates.
+// Homepage content for the lodge as a whole. Facts come from the Airbnb listing.
 
 import { photos, type Photo } from "@/lib/content/photography";
 import type { StayKey } from "@/lib/creekside/booking-rules";
-export { photos, type Photo } from "@/lib/content/photography";
 
 export const lodge = {
   name: "Canmore Creekside Lodge",
@@ -74,35 +72,6 @@ export const bedrooms = [
   },
 ] satisfies (Room & { suite: Exclude<StayKey, "full-house"> })[];
 
-export const rooms: Room[] = [
-  ...bedrooms,
-  {
-    name: "Living room 1",
-    beds: "1 sofa bed",
-    inBeds: 0,
-    onSofaBeds: 2,
-    note: "Log beams and the stone fireplace.",
-    photo: photos.livingFireplace,
-  },
-  {
-    name: "Living room 2",
-    beds: "1 sofa bed",
-    inBeds: 0,
-    onSofaBeds: 2,
-    note: "Windows on three sides.",
-    photo: photos.livingWindows,
-  },
-  {
-    name: "Common area",
-    beds: "1 sofa bed",
-    inBeds: 0,
-    onSofaBeds: 2,
-    note: "The fourth of the lodge’s four sofa beds.",
-    photo: null,
-  },
-];
-
-
 export const amenityGroups = [
   {
     title: "Gathering",
@@ -139,18 +108,3 @@ export const amenityGroups = [
     ],
   },
 ];
-
-// Placeholder rates. Replace with the Hostaway listing calendar and price API.
-export const pricing = {
-  currency: "CAD",
-  nightly: 2400,
-  cleaning: 600,
-  minNights: 2,
-};
-
-export const money = (amount: number) =>
-  new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency: pricing.currency,
-    maximumFractionDigits: 0,
-  }).format(amount);
