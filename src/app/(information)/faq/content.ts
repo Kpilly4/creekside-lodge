@@ -1,8 +1,3 @@
-// Set to true once every answer below is real. Until then the page is hidden
-// from search engines and left out of the footer, sitemap, llms.txt and
-// structured data.
-export const faqReady = false;
-
 const placeholder =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.";
 

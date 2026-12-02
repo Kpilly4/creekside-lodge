@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { InformationContent } from "@/components/layouts/InformationContent";
 import { lodgeContact } from "@/lib/content/contact";
@@ -20,6 +21,10 @@ export default function ContactPage() {
           <h1 className="mt-2 text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.05]">Contact</h1>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
             Have a question about the lodge, or about a stay you’re planning? Send us a note, or reach us directly by email or phone.
+          </p>
+          <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
+            Wondering about check-in times, parking or pets? You may find the answer in our{" "}
+            <Link href="/faq" className="text-foreground underline underline-offset-4">frequently asked questions</Link>.
           </p>
         </header>
         <div className="relative aspect-[3/2] md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto md:min-h-[32rem]">

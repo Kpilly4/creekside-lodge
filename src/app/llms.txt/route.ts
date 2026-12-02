@@ -1,4 +1,3 @@
-import { faqReady } from "@/app/(information)/faq/content";
 import { lodgeContact } from "@/lib/content/contact";
 import { amenityGroups, bedrooms, lodge } from "@/lib/content/lodge";
 import { stayOptions } from "@/lib/content/stays";
@@ -40,7 +39,8 @@ ${amenityGroups.map(({ title, items }) => `- ${title}: ${items.join(", ")}`).joi
 - [Location](${siteUrl}/location): what is within walking distance, a downtown map, and seasonal activities
 - [Gallery](${siteUrl}/gallery): photographs of the lodge and grounds
 - [Contact](${siteUrl}/contact): enquiry form, email and phone
-${faqReady ? `- [Frequently asked questions](${siteUrl}/faq)\n` : ""}- [Terms and cancellation policy](${siteUrl}/terms)
+- [Frequently asked questions](${siteUrl}/faq): common questions about suites, check-in, parking, pets and booking
+- [Terms and cancellation policy](${siteUrl}/terms)
 - [Privacy policy](${siteUrl}/privacy)
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

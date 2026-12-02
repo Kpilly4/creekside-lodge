@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { faqReady } from "@/app/(information)/faq/content";
 import { stayOptions } from "@/lib/content/stays";
 import { cn } from "@/lib/utils";
 
 const siteLinks = [
-  ...(faqReady ? ([["/faq", "FAQ"]] as const) : []),
+  ["/faq", "FAQ"],
   ["/terms", "Terms"],
   ["/privacy", "Privacy"],
   ["/location", "Location"],
