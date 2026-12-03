@@ -26,7 +26,7 @@ export default function FaqPage() {
       <PolicyArticle
         title="Frequently asked questions"
         introduction="The things guests most often ask before they book a stay at the lodge."
-        sections={faqs.map(({ question, answer }) => ({ heading: question, body: answer }))}
+        sections={faqs.map(({ question, answer, body }) => ({ heading: question, body: body ?? answer }))}
       />
     </InformationContent>
   );
