@@ -7,9 +7,8 @@ test("rejects impossible dates and malformed stored selections", () => {
   assert.equal(isDate("2027-02-30"), false);
   assert.equal(isDate("2028-02-29"), true);
   assert.equal(parseDraft({ stay: "other", guests: 2 }), undefined);
-  assert.equal(parseDraft({ stay: "full-house", guests: 16 })?.guests, 16);
-  assert.equal(parseDraft({ stay: "full-house", guests: 17 }), undefined);
-  assert.equal(parseDraft({ stay: "full-house", guests: 18 }), undefined);
+  assert.equal(parseDraft({ stay: "full-house", guests: 18 })?.guests, 18);
+  assert.equal(parseDraft({ stay: "full-house", guests: 19 }), undefined);
   assert.equal(parseDraft({ stay: "suite-a", guests: 6, from: "2027-05-03", to: "2027-05-02" }), undefined);
 });
 test("restores guest and stay preferences while dropping expired check-in dates", () => {

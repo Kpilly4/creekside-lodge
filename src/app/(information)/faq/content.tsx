@@ -9,11 +9,11 @@ export const faqs: readonly { question: string; answer: string; body?: ReactNode
   {
     question: "What is the difference between Suite A, Suite B and the Full House?",
     answer:
-      "Creekside Lodge in Canmore is one house with two self-contained suites, which can be booked separately or together as the Full House. Suite A is entered to the left of the driveway and is not on the creek side. Its balcony and the front of the home face downtown, with mountain views of the Three Sisters. It suits guests who want to be central and close to downtown. Suite B is on the creek side. Its side entry opens to the backyard and fire pit, and its balcony faces the creek. It has a games room on the lower level, one bedroom on the main level, two bedrooms and a den on the top level, the rooftop hot tub, a larger dining area and three sofa beds, so it suits a larger group that wants shared spaces to gather in. When the suites are rented separately they do not connect. When one group rents the Full House, a door on the rooftop can be opened to join the suites at the hot tub, and everyone can enjoy the backyard.",
+      "Creekside Lodge in Canmore is one house with two self-contained suites, which can be booked separately or together as the Full House. Suite A is entered to the left of the driveway and is not on the creek side. Its balcony and the front of the home face downtown, with mountain views of the Three Sisters. It suits guests who want to be central and close to downtown. Suite B is on the creek side. Its side entry opens to the backyard and fire pit, and its balcony faces the creek. It has a pub and games room on the lower level, one bedroom on the main level, two bedrooms and a den on the top level, the rooftop hot tub, a larger dining area and three sofa beds, so it suits a larger group that wants shared spaces to gather in. When the suites are rented separately they do not connect. When one group rents the Full House, a door on the rooftop can be opened to join the suites at the hot tub, and everyone can enjoy the backyard.",
   },
   {
     question: "How many guests can stay?",
-    answer: "Creekside Lodge sleeps up to 16 guests when booked as the Full House. Booked separately, Suite A sleeps up to 6 guests and Suite B sleeps up to 12.",
+    answer: "Creekside Lodge sleeps up to 18 guests when booked as the Full House. Booked separately, Suite A sleeps up to 6 guests and Suite B sleeps up to 12.",
   },
   {
     question: "What are the check-in and check-out times?",
@@ -52,7 +52,7 @@ export const faqs: readonly { question: string; answer: string; body?: ReactNode
   {
     question: "Is the lodge suitable for guests who have difficulty with stairs?",
     answer:
-      "Each suite at Creekside Lodge has several sets of stairs. Suite B has a primary bedroom with an ensuite on the main level, which is reached by only a few stairs at the front entry.",
+      "Each suite at Creekside Lodge has several sets of stairs. Suite B has a primary bedroom with an ensuite on the main level (Bedroom 3), which is reached by only a few stairs at the front entry.",
   },
   {
     question: "How do I book, and what is the cancellation policy?",

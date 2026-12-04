@@ -40,15 +40,16 @@ export const photos = {
     "living-2",
     "Second living room wrapped in windows, with a red sofa and two swivel armchairs",
   ),
-  bedroom1: photo("bedroom-1", "Bedroom 1: a king platform bed and two navy armchairs"),
-  bedroom2: photo("bedroom-2", "Bedroom 2: a king bed in a timber frame beside three windows"),
-  bedroom3: photo("bedroom-3", "Bedroom 3: a log bunk bed, sofa bed, table and television"),
-  bedroom4: photo(
+  // Bedrooms are numbered Suite A first, to match the listing. The image files keep their original names.
+  bedroom1: photo(
     "bedroom-4",
-    "Bedroom 4: a king bed in a round room under a domed ceiling painted with sky",
+    "Bedroom 1: a king bed in a round room under a domed ceiling painted with sky",
     1440,
     1084,
   ),
-  bedroom5: photo("bedroom-5", "Bedroom 5: a queen bed with two armchairs and a mountain view"),
+  bedroom2: photo("bedroom-5", "Bedroom 2: a queen bed with two armchairs and a mountain view"),
+  bedroom3: photo("bedroom-1", "Bedroom 3: a king platform bed and two navy armchairs"),
+  bedroom4: photo("bedroom-2", "Bedroom 4: a king bed in a timber frame beside three windows"),
+  bedroom5: photo("bedroom-3", "Bedroom 5: a log bunk bed, sofa bed, table and television"),
 };
 

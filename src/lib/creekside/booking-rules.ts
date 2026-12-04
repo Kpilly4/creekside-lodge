@@ -1,5 +1,5 @@
 export const stayNames = { "full-house": "Full House", "suite-a": "Suite A", "suite-b": "Suite B" } as const;
-export const MAX_BOOKING_GUESTS = 16;
+export const MAX_BOOKING_GUESTS = 18;
 export type StayKey = keyof typeof stayNames;
 export type BookingDraft = { stay: StayKey; from?: string; to?: string; guests: number };
 export type BookingDay = { date: string; available: boolean; price?: number; minimumStay: number; maximumStay?: number; closedOnArrival: boolean; closedOnDeparture: boolean };

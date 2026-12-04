@@ -25,7 +25,7 @@ export function useBookingDrawer() {
 function readDraft(key: string) {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? "null");
-    return restoreBookingDraft(value?.guests === 17 || value?.guests === 18 ? { ...value, guests: MAX_BOOKING_GUESTS } : value);
+    return restoreBookingDraft(value);
   } catch {
     return undefined;
   }

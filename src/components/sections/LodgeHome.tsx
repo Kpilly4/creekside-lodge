@@ -63,8 +63,8 @@ const sleepingSpaces = [
   {
     name: "More Sleeping Space",
     suite: undefined,
-    beds: "3 queen sofa beds",
-    note: "One in each suite’s living area, plus a third in a separate common area included with the Full House.",
+    beds: "3 more queen sofa beds",
+    note: "One in each suite’s living room and one in the lower-level common room. With the one in the bunk room, the lodge has four sofa beds.",
     photo: photos.livingWindows,
   },
 ];
@@ -82,8 +82,8 @@ const features: { icon: LucideIcon; title: string; text: string }[] = [
   },
   {
     icon: Beer,
-    title: "Basement pub",
-    text: "Bar, pool table, poker table, dartboard and games.",
+    title: "Pub and games room",
+    text: "On the lower level, with a bar, pool table, poker table, dartboard and games.",
   },
   {
     icon: Utensils,
@@ -181,7 +181,7 @@ function LodgeHomePage() {
               <p>
                 Stay beside the creek, a block from Canmore’s Main Street. Choose Suite A or
                 Suite B for a smaller gathering, or bring everyone together in the full
-                five-bedroom lodge, with space for up to sixteen guests.
+                five-bedroom lodge, with space for up to eighteen guests.
               </p>
             </div>
           </div>
@@ -217,7 +217,7 @@ function LodgeHomePage() {
                 table, settle by the fireplace or enjoy a little quiet away from the group.
               </p>
               <p className={`${body} mx-auto mt-8 max-w-[62ch] md:mx-0 md:mt-4 md:max-w-[52ch]`}>
-                Downstairs, the bar and games room adds a separate space for pool, poker,
+                On the lower level, the pub and games room adds a separate space for pool, poker,
                 darts and more, giving the group another place to spend time together.
               </p>
             </div>
