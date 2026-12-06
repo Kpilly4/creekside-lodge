@@ -63,8 +63,8 @@ const sleepingSpaces = [
   {
     name: "More Sleeping Space",
     suite: undefined,
-    beds: "3 more queen sofa beds",
-    note: "One in each suite’s living room and one in the lower-level common room. With the one in the bunk room, the lodge has four sofa beds.",
+    beds: "4 queen sofa beds across the lodge",
+    note: "One in each suite’s living room, one in the Suite B bunk room (Bedroom 5), and one in the lower-level common room.",
     photo: photos.livingWindows,
   },
 ];
