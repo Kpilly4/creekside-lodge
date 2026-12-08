@@ -9,7 +9,7 @@ export const lodge = {
   place: "Canmore, Alberta",
   guests: 18,
   bedrooms: 5,
-  beds: 9,
+  beds: 11,
   baths: 8,
   licences: ["RES-11446", "RES-11448"],
 };
