@@ -11,13 +11,14 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { lodgeNavLinks, lodgingLinks } from "./lodge-links";
+import { StayLink } from "./StayLink";
 
 export function LodgeNavigation() {
   const pathname = usePathname();
   const onStayPage = lodgingLinks.some(([href]) => href === pathname);
 
   return (
-    <NavigationMenu aria-label="Main navigation" viewport={false} className="hidden md:flex">
+    <NavigationMenu aria-label="Main navigation" viewport={false} className="hidden md:@min-[38rem]:flex">
       <NavigationMenuList className="gap-4 lg:gap-9">
         {lodgeNavLinks.map(([href, label]) => (
           <NavigationMenuItem key={label} className={href === null ? "-mr-1.5" : undefined}>
@@ -33,7 +34,7 @@ export function LodgeNavigation() {
                     {lodgingLinks.map(([stayHref, name]) => (
                       <li key={stayHref}>
                         <NavigationMenuLink asChild active={pathname === stayHref} className="rounded-(--control-radius) px-3 py-2.5 text-base underline-offset-4 aria-[current=page]:underline">
-                          <Link href={stayHref}>{name}</Link>
+                          <StayLink href={stayHref}>{name}</StayLink>
                         </NavigationMenuLink>
                       </li>
                     ))}

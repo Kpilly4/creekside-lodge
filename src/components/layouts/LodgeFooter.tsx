@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { stayOptions } from "@/lib/content/stays";
 import { cn } from "@/lib/utils";
+import { StayLink } from "./navigation/StayLink";
 
 const siteLinks = [
   ["/faq", "FAQ"],
@@ -29,9 +30,9 @@ export function LodgeFooter({ className, currentStay }: LodgeFooterProps) {
             <ul className="flex flex-wrap gap-x-5 text-sm">
               {stayOptions.map(({ value, name }) => (
                 <li key={value}>
-                  <Link href={`/stays/${value}`} aria-current={value === currentStay ? "page" : undefined} className={linkStyle}>
+                  <StayLink href={`/stays/${value}`} aria-current={value === currentStay ? "page" : undefined} className={linkStyle}>
                     {name}
-                  </Link>
+                  </StayLink>
                 </li>
               ))}
             </ul>

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addDays, bookingRangeProblem, canArrive, isBookingDateDisabled, isDate, matchingCandidate, nightCount, parseDraft, restoreBookingDraft, selectBookingDate, stayProblem } from "../src/lib/creekside/booking-rules.ts";
+import { addDays, bookingRangeProblem, canArrive, isDate, matchingCandidate, nightCount, parseDraft, restoreBookingDraft, stayProblem } from "../src/lib/creekside/booking-rules.ts";
+
+import { isBookingDateDisabled, selectBookingDate } from "../src/lib/creekside/booking-selection.ts";
 
 const makeCandidate = (changes = {}) => ({ id: "test", capacity: 6, currency: "CAD", days: Array.from({ length: 8 }, (_, i) => ({ date: addDays("2027-05-01", i), available: true, minimumStay: 3, closedOnArrival: false, closedOnDeparture: false })), ...changes });
 test("rejects impossible dates and malformed stored selections", () => {
@@ -29,17 +31,31 @@ test("permits checkout on an occupied night, but never staying that night", () =
   assert.equal(stayProblem(candidate, "2027-05-01", "2027-05-04"), undefined);
   assert.match(stayProblem(candidate, "2027-05-01", "2027-05-05"), /unavailable night/);
 });
-test("enforces daily minimum, maximum, arrival and departure restrictions", () => {
+test("uses the arrival minimum while respecting nightly availability and maximums", () => {
   const candidate = makeCandidate();
   assert.match(stayProblem(candidate, "2027-05-01", "2027-05-03"), /at least 3/);
   candidate.days[1].minimumStay = 4;
-  assert.match(stayProblem(candidate, "2027-05-01", "2027-05-04"), /at least 4/);
+  assert.equal(stayProblem(candidate, "2027-05-01", "2027-05-04"), undefined);
+  assert.match(stayProblem(candidate, "2027-05-02", "2027-05-05"), /at least 4/);
   candidate.days[1].minimumStay = 3; candidate.days[1].maximumStay = 2;
   assert.match(stayProblem(candidate, "2027-05-01", "2027-05-04"), /up to 2/);
   delete candidate.days[1].maximumStay; candidate.days[0].closedOnArrival = true;
   assert.match(stayProblem(candidate, "2027-05-01", "2027-05-04"), /Check-in/);
   candidate.days[0].closedOnArrival = false; candidate.days[3].closedOnDeparture = true;
   assert.match(stayProblem(candidate, "2027-05-01", "2027-05-04"), /Check-out/);
+});
+test("Hostaway permits the Full House and Suite A stays crossing a higher minimum", () => {
+  for (const [from, to, minimums] of [
+    ["2027-01-30", "2027-02-02", [3, 3, 4, 4]],
+    ["2027-02-11", "2027-02-13", [2, 3, 3]],
+  ]) {
+    const candidate = makeCandidate();
+    candidate.days = minimums.map((minimumStay, i) => ({ ...candidate.days[i], date: addDays(from, i), minimumStay }));
+    assert.equal(bookingRangeProblem([candidate], from, to), undefined);
+    assert.match(stayProblem(candidate, from, addDays(to, -1)), /at least/);
+    candidate.days[1].available = false;
+    assert.match(stayProblem(candidate, from, to), /unavailable/);
+  }
 });
 test("never joins the two seasonal Full House calendars into a false stay", () => {
   const off = makeCandidate({ id: "off" }); const prime = makeCandidate({ id: "prime" });
@@ -116,4 +132,19 @@ test("invalid ranges stay selected and return availability or minimum-stay feedb
   assert.match(bookingRangeProblem([candidate], "2027-05-01", "2027-05-06"), /unavailable dates/);
   assert.equal(bookingRangeProblem([candidate], "2027-05-01", "2027-05-05"), undefined);
   assert.equal(bookingRangeProblem([candidate], "2027-06-01", "2027-06-05"), undefined);
+});
+
+test("the homepage date icons only change the requested endpoint", () => {
+  const from = "2027-05-01", to = "2027-05-07", date = "2027-05-03";
+  assert.deepEqual(selectBookingDate({ from, step: "edit-arrival" }, date), { from: date, to: undefined, step: "departure", action: "start" });
+  assert.deepEqual(selectBookingDate({ from, to, step: "edit-departure" }, date), { from, to: date, step: "arrival", action: "finish" });
+  assert.equal(selectBookingDate({ from, to, step: "edit-departure" }, from).action, "keep");
+  assert.equal(selectBookingDate({ from, to, step: "edit-departure" }, to).action, "cancel-edit");
+});
+
+test("only gaps in the selected stay defer the decision to a fresh quote", () => {
+  const candidate = makeCandidate();
+  candidate.days.splice(1, 1);
+  assert.equal(bookingRangeProblem([candidate], "2027-05-01", "2027-05-04"), undefined);
+  assert.match(bookingRangeProblem([candidate], "2027-05-04", "2027-05-05"), /at least 3/);
 });

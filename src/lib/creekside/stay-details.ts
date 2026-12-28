@@ -9,6 +9,7 @@ import { listingIds } from "./listings";
 export type StayPhoto = { src: string; alt: string };
 
 type Listing = {
+  id: number | string;
   description?: string | null;
   airbnbSpace?: string | null;
   airbnbAccess?: string | null;
@@ -95,17 +96,19 @@ function normalizeLocation(listing?: Listing) {
 }
 
 export async function getStayDetails(option: StayOption) {
-  const ids = listingIds[option.value];
-  const id = ids.at(-1)!;
   let listing: Listing | undefined;
-  try {
-    const response = await hostawayRequest<Listing>(`/listings/${id}`, {
-      query: addHostawayResources({}),
-      revalidate: 3600,
-    });
-    listing = response.result;
-  } catch {
-    // The page and booking controls remain usable when listing copy is temporarily unavailable.
+  // Preserve the preferred editorial record, then try other listings for
+  // this accommodation before falling back to the local copy and photos.
+  for (const id of [...listingIds[option.value]].reverse()) {
+    try {
+      const { result } = await hostawayRequest<Listing>(`/listings/${id}`, {
+        query: addHostawayResources({}),
+        revalidate: 3600,
+      });
+      if (result?.id !== id && result?.id !== Number(id)) continue;
+      listing = result;
+      break;
+    } catch { /* The next record can still supply the property details. */ }
   }
 
   const guests = Math.min(MAX_BOOKING_GUESTS, listing?.personCapacity || option.stats.guests);

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { CreeksideWordmark } from "@/components/layouts/ListingBrand";
 import type { LodgeNavLink } from "./lodge-links";
+import { StayLink } from "./StayLink";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -28,16 +29,20 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
   const availabilityClass = "mt-4 h-16 w-full gap-3 rounded-(--control-radius) border-border bg-transparent px-5 text-sm font-normal uppercase tracking-[0.16em] text-foreground shadow-none hover:bg-foreground hover:text-card";
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
+    const trigger = triggerRef.current;
+    if (!open || !trigger) return;
+    // The header can switch layouts on rotation or a change in text size.
+    const observer = new ResizeObserver(() => {
+      if (!trigger.getClientRects().length) setOpen(false);
+    });
+    observer.observe(trigger);
+    return () => observer.disconnect();
+  }, [open]);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button ref={triggerRef} type="button" variant="ghost" size="icon-lg" aria-label="Open navigation menu" className="-mr-4 size-11 rounded-(--control-radius) md:hidden">
+        <Button ref={triggerRef} type="button" variant="ghost" size="icon-lg" aria-label="Open navigation menu" className="-mr-4 size-11 rounded-(--control-radius) md:@min-[38rem]:hidden">
           <Menu aria-hidden="true" className="size-7" strokeWidth={1.5} />
         </Button>
       </SheetTrigger>
@@ -76,7 +81,7 @@ export function MobileNavigation({ links, lodgingLinks, reserveHref = "#reserve"
                 {lodgingLinks.map(([stayHref, name]) => (
                   <li key={stayHref}>
                     <SheetClose asChild>
-                      <Link href={stayHref} aria-current={pathname === stayHref ? "page" : undefined} className="flex min-h-11 items-center text-base underline-offset-4 hover:text-primary aria-[current=page]:text-(--mallard-green) aria-[current=page]:underline">{name}</Link>
+                      <StayLink href={stayHref} aria-current={pathname === stayHref ? "page" : undefined} className="flex min-h-11 items-center text-base underline-offset-4 hover:text-primary aria-[current=page]:text-(--mallard-green) aria-[current=page]:underline">{name}</StayLink>
                     </SheetClose>
                   </li>
                 ))}

@@ -31,7 +31,7 @@ export function StayOptionsCarousel({ options }: { options: readonly [StayOption
   const selected = options[index] ?? options[0];
 
   return (
-    <section id="lodging-options" aria-labelledby="stay-options-title" className="page-gutter pb-8 md:pb-12">
+    <section id="lodging-options" aria-labelledby="stay-options-title" className="@container page-gutter pb-8 md:pb-12">
       <p className="eyebrow text-primary">Lodge Options</p>
       <h2 id="stay-options-title" className="mb-1 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] tracking-[-0.01em]">Choose The Right Option</h2>
       <Tabs
@@ -47,11 +47,11 @@ export function StayOptionsCarousel({ options }: { options: readonly [StayOption
         }}
         className="min-w-0"
       >
-        <TabsList variant="line" aria-label="Choose a stay" className="-ml-1.5 w-full justify-start gap-0 rounded-none p-0 group-data-[orientation=horizontal]/tabs:h-auto">
+        <TabsList variant="line" aria-label="Choose a stay" className="-ml-1.5 w-full justify-start gap-0 rounded-none p-0 group-data-[orientation=horizontal]/tabs:h-auto @max-[17rem]:ml-0">
           {options.map(({ value, name }, optionIndex) => (
             <Fragment key={value}>
-              {optionIndex > 0 && <span aria-hidden="true" className="px-2 text-base font-normal text-border sm:px-4">|</span>}
-              <TabsTrigger value={value} className="stay-option-tab display min-h-11 flex-none rounded-(--control-radius) border-0 px-1.5 py-2 text-[clamp(1.125rem,1.8vw,1.5rem)] font-normal leading-tight text-muted-foreground shadow-none after:hidden data-[state=active]:text-[var(--stay-highlight)] motion-reduce:transition-none">{name}</TabsTrigger>
+              {optionIndex > 0 && <span aria-hidden="true" className="px-2 text-base font-normal text-border sm:px-4 @max-[17rem]:px-0.5">|</span>}
+              <TabsTrigger value={value} className="stay-option-tab display min-h-11 flex-none rounded-(--control-radius) border-0 px-1.5 py-2 text-[clamp(1.125rem,1.8vw,1.5rem)] font-normal leading-tight text-muted-foreground shadow-none after:hidden data-[state=active]:text-[var(--stay-highlight)] motion-reduce:transition-none @max-[17rem]:h-auto @max-[17rem]:flex-initial @max-[17rem]:px-0.5 @max-[17rem]:whitespace-normal">{name}</TabsTrigger>
             </Fragment>
           ))}
         </TabsList>

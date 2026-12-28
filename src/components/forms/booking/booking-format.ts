@@ -2,7 +2,8 @@ import { isValid, parse } from "date-fns";
 
 export const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export const localDate = (date: string) => new Date(`${date}T12:00:00`);
-export const bookingMoney = (amount: number, currency = "CAD") => new Intl.NumberFormat("en-CA", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
+export const bookingMoney = (amount: number, currency = "CAD", maximumFractionDigits = 2) =>
+  new Intl.NumberFormat("en-CA", { style: "currency", currency, maximumFractionDigits }).format(amount);
 export const bookingNightsLabel = (nights: number) => `${nights} ${nights === 1 ? "night" : "nights"}`;
 export const bookingShortDate = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric" });
 export function bookingDateRangeLabel(from?: string, to?: string) {
@@ -12,8 +13,7 @@ export function bookingDateRangeLabel(from?: string, to?: string) {
 export function dateLabel(value?: string) {
   return value ? localDate(value).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }) : "Choose dates";
 }
-// Use explicit years and unambiguous numeric dates. Never let Date.parse
-// silently roll an impossible date, such as February 30, into another month.
+// Parse explicit years strictly so impossible dates cannot roll into the next month.
 export function parseTypedBookingDate(value: string): string | undefined {
   const text = value.trim();
   for (const pattern of ["yyyy-MM-dd", "MMM d, yyyy", "MMM d yyyy", "MMMM d, yyyy", "MMMM d yyyy"]) {
