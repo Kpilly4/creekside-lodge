@@ -42,10 +42,17 @@ export function canArrive(candidate: BookingCandidate, date: string) {
 }
 // A reserved night can be a valid departure date because the guest leaves that morning.
 export function stayProblem(candidate: BookingCandidate, from: string, to: string): string | undefined {
+  return checkDates(indexDays(candidate), from, to);
+}
+
+function indexDays(candidate: BookingCandidate) {
+  return new Map(candidate.days.map((day) => [day.date, day]));
+}
+
+function checkDates(days: Map<string, BookingDay>, from: string, to: string): string | undefined {
   if (!isDate(from) || !isDate(to) || to <= from) return "Choose a check-out date after check-in.";
   const count = nightCount(from, to);
   if (count > MAX_STAY_NIGHTS) return `Please choose a stay of ${MAX_STAY_NIGHTS} nights or fewer.`;
-  const days = new Map(candidate.days.map((day) => [day.date, day]));
   const arrival = days.get(from);
   const departure = days.get(to);
   if (!arrival?.available || arrival.closedOnArrival) return "Check-in is unavailable on this date.";
@@ -60,6 +67,68 @@ export function stayProblem(candidate: BookingCandidate, from: string, to: strin
 }
 export function matchingCandidate(candidates: BookingCandidate[], from: string, to: string) {
   return candidates.find((candidate) => !stayProblem(candidate, from, to));
+}
+
+type DateState = "active" | "limited" | "blocked" | "unknown";
+
+// Check departures in order, including the first occupied morning but never crossing it.
+function hasDeparture(days: Map<string, BookingDay>, arrival: BookingDay, last: string) {
+  if (!arrival.available || arrival.closedOnArrival) return false;
+  for (let nights = 1; nights <= MAX_STAY_NIGHTS; nights++) {
+    const to = addDays(arrival.date, nights);
+    if (to > last) return false;
+    const day = days.get(to);
+    if (!day) return false;
+    if (nights >= arrival.minimumStay && !checkDates(days, arrival.date, to)) return true;
+    if (!day.available) return false;
+  }
+  return false;
+}
+
+// A possible departure appears muted rather than crossed out before check-in is chosen.
+function canLeave(days: Map<string, BookingDay>, to: string, today: string) {
+  for (let nights = 1; nights <= MAX_STAY_NIGHTS; nights++) {
+    const from = addDays(to, -nights);
+    if (from < today || !days.get(from)?.available) return false;
+    if (!checkDates(days, from, to)) return true;
+  }
+  return false;
+}
+
+export function calendarChoices(candidates: BookingCandidate[], today: string, last: string) {
+  const listings = candidates.map(indexDays);
+  const known = (date: string) => date >= today && date <= last && listings.some((days) => days.has(date));
+
+  function arrival(date: string): DateState {
+    if (!known(date)) return "unknown";
+    let state: DateState = "blocked";
+    for (const days of listings) {
+      const day = days.get(date);
+      if (!day) continue;
+      if (hasDeparture(days, day, last)) return "active";
+      if (day.available || canLeave(days, date, today)) state = "limited";
+    }
+    return state;
+  }
+
+  function range(from: string, to: string, existingArrival?: string): DateState {
+    const nights = nightCount(from, to);
+    if (from < today || to > last || nights < 1 || nights > MAX_STAY_NIGHTS) return "blocked";
+    let state: DateState = "blocked";
+    let hasArrival = false;
+    for (const days of listings) {
+      const arrival = days.get(from);
+      if (!arrival?.available || arrival.closedOnArrival) continue;
+      hasArrival = true;
+      if (!checkDates(days, from, to)) return "active";
+      if (nights < arrival.minimumStay || days.get(to)?.closedOnDeparture) state = "limited";
+    }
+    // Only an existing arrival can be stale. A new one must pass the listing checks.
+    if (!hasArrival && from === existingArrival && known(from) && known(to)) return "active";
+    return state;
+  }
+
+  return { known, arrival, range };
 }
 
 export function bookingRangeProblem(candidates: BookingCandidate[] | undefined, from?: string, to?: string) {

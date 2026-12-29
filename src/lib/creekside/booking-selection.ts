@@ -1,10 +1,10 @@
-import type { BookingCandidate } from "./booking-rules";
+import type { calendarChoices } from "./booking-rules";
 
 export type BookingDateStep = "arrival" | "departure" | "edit-arrival" | "edit-departure";
 type BookingDateSelection = { from?: string; to?: string; step: BookingDateStep };
 type BookingDateChange = BookingDateSelection & { action: "clear" | "reopen" | "finish" | "start" | "keep" | "edit-arrival" | "cancel-edit" };
 
-function crossesFixedDate({ step, from, to }: BookingDateSelection, date: string) {
+export function crossesFixedDate({ step, from, to }: BookingDateSelection, date: string) {
   const tooEarly = step === "edit-departure" && from !== undefined && date <= from;
   const tooLate = step === "edit-arrival" && to !== undefined && date >= to;
   return tooEarly || tooLate;
@@ -42,12 +42,22 @@ export function selectBookingDate(selection: BookingDateSelection, date: string)
   }
 }
 
-type CalendarWindow = { today: string; last: string; candidates?: BookingCandidate[] };
+export function bookingDateState(date: string, selection: BookingDateSelection, choices: ReturnType<typeof calendarChoices>) {
+  const fixedCheckout = selection.step === "edit-arrival" && selection.to;
+  // Keep ordinary arrival availability visible when the fixed checkout rules out a date.
+  if (fixedCheckout && date !== selection.from) {
+    const arrival = choices.arrival(date);
+    if (arrival !== "active") return arrival;
+    return choices.range(date, fixedCheckout) === "active" ? "active" : "limited";
+  }
+  if (crossesFixedDate(selection, date)) return "blocked";
+  if (date === selection.from || date === selection.to) return "active";
+  if (!choices.known(date)) return "unknown";
+  const next = selectBookingDate(selection, date);
+  if (next.action !== "finish" || !next.from || !next.to) return choices.arrival(date);
 
-export function isBookingDateDisabled(date: string, selection: BookingDateSelection, calendar: CalendarWindow) {
-  if (crossesFixedDate(selection, date)) return true;
-  // Guests can remove a selected date while the calendar reloads.
-  if (date === selection.from || date === selection.to) return false;
-  const inWindow = date >= calendar.today && date <= calendar.last;
-  return !inWindow || !calendar.candidates?.some(({ days }) => days.some((day) => day.date === date));
+  const checkout = choices.range(next.from, next.to, selection.from);
+  // A reservation can prevent extending this stay while leaving later stays available.
+  if (selection.to && checkout === "blocked" && choices.arrival(date) !== "blocked") return "limited";
+  return checkout;
 }

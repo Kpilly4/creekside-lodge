@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  MAX_BOOKING_GUESTS, MAX_STAY_NIGHTS, addDays, bookingRangeProblem, lastBookingDate,
+  MAX_BOOKING_GUESTS, MAX_STAY_NIGHTS, addDays, bookingRangeProblem, calendarChoices, lastBookingDate,
   nightCount, parseStayDates, propertyToday, type BookingDay,
 } from "@/lib/creekside/booking-rules";
-import { isBookingDateDisabled, selectBookingDate } from "@/lib/creekside/booking-selection";
+import { bookingDateState, crossesFixedDate, selectBookingDate } from "@/lib/creekside/booking-selection";
 import { useBookingDrawer } from "./BookingProvider";
 import { useCalendar, useSelectionQuote } from "./useAvailability";
 import { dateKey, localDate } from "./booking-format";
@@ -89,9 +89,24 @@ export function useBookingCalendar(active: boolean) {
     }
     return { rates, byDate, priceLabel };
   }, [candidates]);
-  const selection = { from: draft.from, to: draft.to, step };
-  const disabled = (date: Date) => isBookingDateDisabled(dateKey(date), selection, { today, last, candidates });
   const { from: checkIn, to: checkOut } = draft;
+  const selection = useMemo(() => ({ from: checkIn, to: checkOut, step }), [checkIn, checkOut, step]);
+  const choices = useMemo(() => calendarChoices(candidates ?? [], today, last), [candidates, today, last]);
+  const states = useMemo(() => {
+    const dates = new Set(byDate.keys());
+    if (selection.from) dates.add(selection.from);
+    if (selection.to) dates.add(selection.to);
+    return new Map(Array.from(dates, (date) => [date, bookingDateState(date, selection, choices)]));
+  }, [byDate, choices, selection]);
+  // Guests can try a known date and get a reason if the live stay check fails.
+  function disabled(date: Date) {
+    const key = dateKey(date);
+    if (crossesFixedDate(selection, key)) return true;
+    if (key === checkIn || key === checkOut) return false;
+    return !choices.known(key);
+  }
+  const blocked = (date: Date) => states.get(dateKey(date)) === "blocked";
+  const limited = (date: Date) => states.get(dateKey(date)) === "limited";
   function departurePrompt() {
     if (!checkIn || editingCheckIn || (checkOut && !editingCheckOut) || !request.data) return;
     const arrivals = byDate.get(checkIn)?.filter((day) => day.available && !day.closedOnArrival);
@@ -184,7 +199,7 @@ export function useBookingCalendar(active: boolean) {
   const quotePrompt = priceLabel ? `Select dates to see a quote. ${priceLabel}.` : "Select dates to see a quote.";
   return {
     request: { ...request, retry }, rates, priceLabel, quotePrompt, month, setMonth, months: visibleMonths,
-    today, last, message, setMessage, pick, disabled, reset, problem, unavailable, unconfirmed, noArrival, noDeparture,
+    today, last, message, setMessage, pick, disabled, blocked, limited, reset, problem, unavailable, unconfirmed, noArrival, noDeparture,
     departureHint: departurePrompt(), editingCheckIn, editingCheckOut, previewRange, setPreview, capacity, quote, tooManyGuests,
     checkout: quote.data && !editingCheckIn && !editingCheckOut ? checkout : undefined,
   };
