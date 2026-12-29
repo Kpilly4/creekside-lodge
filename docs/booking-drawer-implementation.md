@@ -2,7 +2,7 @@
 
 The homepage and stay detail pages use the same Vaul bottom drawer. The homepage opens it from Reserve, Check Availability, Reserve Full House, and the booking bar's calendar icons. Each stay page opens the drawer in place with that stay selected. Date text in the bar accepts ISO dates and month names with an explicit year. It validates syntax, past dates, date order, and the 90-night limit. The drawer checks live availability and stay restrictions.
 
-The fixed header contains Check Availability, the lodging tabs, the Guests dropdown, and Close. The active lodging tab has a mallard-green underline. Clear and Book sit side by side in the footer. While choosing checkout, the prompt, verified arrival minimum and any prospective night count appear at the bottom right of the calendar area, above the footer.
+The fixed header contains Check Availability, the lodging tabs, the Guests dropdown, and Close. The active lodging tab has a mallard-green underline. Clear and Book sit side by side in the footer. The selected dates stay beneath the quote in the same footer. Editing check-in never inserts another row or shifts the dates under the guest?s finger.
 
 The drawer, stay-page calendar and booking controls share one draft, calendar response, quote and checkout link. Opening a new detail page starts on that stay and keeps saved dates and party size. Switching tabs changes the booking selection in place. The page names the selected stay near Book. Closing, reopening or reloading the same page keeps that choice.
 
@@ -36,7 +36,9 @@ Only guest edits and Clear update the shared preferences. Browsing another stay,
 
 The drawer uses official shadcn/Vaul, Radix tabs/selects, and the shared shadcn Calendar backed by React DayPicker. It enables initial focus, restores the opening control on close, retains Escape and focus trapping, and limits dragging to Vaul's handle. Priced day buttons retain DayPicker's refs, keyboard handlers, selected states, and date labels. Range instructions, capacity errors and quote changes have live announcements. The prototype theme keyboard shortcuts are stopped inside the drawer. Reduced motion is respected.
 
-After check-in, selecting any later date sets or moves checkout. Selecting checkout again clears only checkout. With both dates selected, activating check-in opens check-in editing and holds checkout fixed. Select a new date before checkout to confirm, or select the original check-in again to cancel. The homepage calendar icons edit the named endpoint directly. Book is disabled during an explicit edit. Closing the drawer cancels any unfinished edit and restores the prior selection. Invalid text removes stale dates from the draft. On a direct review link, Escape returns focus to Check Availability. Clear resets the draft and badge.
+Guests can try dates even when a stay looks unavailable. A booking requires one listing to cover the entire stay. Selecting a lone check-in again clears it. Choosing a known date after check-in sets or moves checkout in one click. Tapping the selected checkout clears only checkout. Choosing an earlier arrival starts a new stay.
+
+With both dates selected, tapping check-in lets guests move it while keeping checkout fixed. The homepage date icons also edit one endpoint at a time. An edit keeps the opposite date fixed. Selecting the original date or closing the drawer cancels an unfinished edit. Book is disabled during an explicit edit. Invalid text removes stale dates from the draft. On a direct review link, Escape returns focus to Check Availability. Clear resets the draft and badge.
 
 DayPicker is controlled through `selected` and `onSelect`. The booking rules use the trigger date to update the shared draft. The calendar and day-button components keep stable identities during preview updates so pointer and keyboard focus stay on the same cells.
 
@@ -44,7 +46,9 @@ When the drawer closes, the single-month calendar returns to the chosen arrival 
 
 At narrow widths or with larger text, the guest selector and lodging tabs use separate rows. The guest menu fits the space above or below its trigger. On short screens, the calendar and notices scroll independently so the booking actions stay within reach. The mobile booking bar gives the specific reason a quote is blocked.
 
-Pointer movement and keyboard focus preview a proposed endpoint with a dashed outline and a night count. Unavailable dates within a selection or preview get red highlights. An invalid completed range stays selected and shows a footer warning, with Book disabled. Past dates, dates outside the booking horizon, and dates with no loaded calendar record are disabled apart from selected endpoints, which remain actionable. Checkout can fall on an occupied night if departure is permitted and the preceding nights are available.
+Hovering previews a proposed stay with a dashed outline. The inline calendar shows the tentative night count. An invalid endpoint and any unavailable nights inside the stay turn red. The preview says “Unavailable” and leaves the selected dates and quote intact. Keyboard focus previews selectable dates. An occupied morning can still be a valid checkout and keeps the normal outline when the preceding nights meet the stay rules.
+
+Muted nights are unavailable for overnight stays but can still be tried as dates. The quote service checks the whole selection and explains any refusal. Past dates, dates beyond the booking horizon and missing dates stay disabled. Selected endpoints remain editable. A refused quote leaves the dates visible with a warning and disables Book.
 
 The layout uses two months from 768px and one below. The calendar loads both visible months even at the end of the booking window. On short screens, stacked warnings scroll independently so the booking controls stay within reach. The bar keeps four inputs together before falling back to two columns, with a full-width action on its own row between breakpoints.
 
@@ -80,5 +84,5 @@ which documents the `markup` parameter for `calendar/priceDetails`.
 - Live local API checks returned Suite A, Suite B and Full House quotes and verified the hosted handoff URLs with dates and guest parameters.
 - Desktop visual check showed the bottom drawer, nightly prices, Suite A capacity warning, and orange saved-draft dot. Escape closed it and restored the date control's focus.
 - Typed date tests cover ISO dates, displayed month-name dates, leap years, impossible dates, missing years, ambiguous numeric formats, and trailing text.
-- Desktop and emulated mobile checks covered changing checkout in one click, previewing unavailable nights, and changing or cancelling check-in while keeping checkout fixed. On Full House, the drawer opened without changing the page URL and Escape restored focus to Check Availability.
+- Desktop and emulated mobile checks cover repeated date clicks, previews, and changing or cancelling a fixed-date edit. On Full House, the drawer opens without changing the page URL and Escape restores focus to Check Availability.
 - Desktop verification confirmed that typing `2026-12-05` and tabbing normalized it to `Dec 5, 2026`. The separate calendar icon opened the drawer with that date selected. Clear removed the test date and saved badge, and Escape restored focus to the calendar icon.

@@ -40,9 +40,9 @@ after(async () => {
   server?.kill();
 });
 
-async function visit(t, { width = 390, path = "/stays/full-house", saved, state = {} } = {}) {
+async function visit(t, { width = 390, height = width === 320 ? 568 : 844, path = "/stays/full-house", saved, state = {} } = {}) {
   const context = await browser.newContext({
-    viewport: { width, height: width === 320 ? 568 : 844 }, timezoneId: "America/Edmonton",
+    viewport: { width, height }, timezoneId: "America/Edmonton",
     reducedMotion: "reduce", isMobile: width < 768, hasTouch: width < 768,
     storageState: saved ? {
       cookies: [],
@@ -80,6 +80,9 @@ async function visit(t, { width = 390, path = "/stays/full-house", saved, state 
       const q = req.postDataJSON();
       quotes.push(q.stay);
       if (state.quoteError) return route.fulfill({ status: 502, json: { message: "Please retry your quote." } });
+      if (state.quoteMinimum && nightCount(q.from, q.to) < state.quoteMinimum) {
+        return route.fulfill({ status: 422, json: { message: "These dates require at least " + state.quoteMinimum + " nights." } });
+      }
       if (state.quoteBlocked >= q.from && state.quoteBlocked < q.to) {
         return route.fulfill({ status: 422, json: { message: "Those dates include an unavailable night." } });
       }
@@ -338,7 +341,7 @@ test("desktop guests can complete a stay above a stale capacity with a blocked a
   const saved = { ...draft, to: undefined, guests: 2 };
   const { page, footer, quotes } = await visit(t, { width: 1280, saved, state });
   await page.locator(day(from) + "[data-unavailable]").waitFor();
-  await page.getByText(/choose check-out to verify/i).filter({ visible: true }).first().waitFor();
+  await page.getByText("Choose check-out.", { exact: true }).waitFor();
   await footer.getByRole("combobox").click();
   await page.getByRole("option", { name: "4 guests", exact: true }).click();
   assert.deepEqual(quotes, []);
@@ -486,16 +489,102 @@ test("invalid typed dates cannot resurrect the previous checkout via the calenda
   assert.deepEqual(quotes, []);
 });
 
-test("closing a mobile drawer during an unfinished edit restores the original Book link", async (t) => {
+for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
+  test(`tapping the same spot cancels check-in editing at ${width}px`, async (t) => {
+    const monthEnd = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0));
+    const arrival = width === 390 ? addDays(from, 19) : monthEnd.toISOString().slice(0, 10);
+    const saved = { ...draft, from: arrival, to: addDays(arrival, 7) };
+    const { page, dialog, quotes } = await visit(t, { path: "/#reserve", width, height, saved });
+    const link = await dialog.locator(book).getAttribute("href");
+    const checkIn = dialog.locator(day(arrival) + ":enabled");
+    await checkIn.scrollIntoViewIfNeeded();
+    const viewport = dialog.locator(".overflow-y-auto").first();
+    const bottom = await viewport.evaluate((node) => node.getBoundingClientRect().bottom);
+    const box = await checkIn.boundingBox();
+    // A locator tap would follow a moving date and hide an accidental change of week.
+    const tapSameSpot = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await tapSameSpot();
+    await dialog.locator("[data-editing-check-in]").waitFor();
+    assert.equal((await checkIn.boundingBox()).y, box.y);
+    if (width === 390) {
+      assert.equal(await dialog.locator(day(saved.to)).evaluate((button) => getComputedStyle(button).opacity), "1");
+    }
+    assert.equal(await viewport.evaluate((node) => node.getBoundingClientRect().bottom), bottom);
+    await tapSameSpot();
+    assert.equal(await dialog.locator(book).getAttribute("href"), link);
+    assert.deepEqual(quotes, ["full-house"]);
+  });
+}
+
+test("the inline calendar keeps check-in still and returns focus to Available days after clearing", async (t) => {
+  const { page, footer } = await visit(t, { width: 1280, saved: draft });
+  await footer.locator(book).waitFor();
+  const checkIn = page.locator(day(from) + ":enabled");
+  await checkIn.scrollIntoViewIfNeeded();
+  const before = await checkIn.boundingBox();
+  await checkIn.press("Enter");
+  await page.locator("[data-editing-check-in]").waitFor();
+  assert.equal((await checkIn.boundingBox()).y, before.y);
+  await page.getByRole("button", { name: "Clear dates", exact: true }).press("Enter");
+  await page.locator("#available-days:focus").waitFor();
+  assert.equal(await page.locator("[data-booking-day] b[data-selected]").count(), 0);
+});
+
+test("tapping check-in edits it on mobile and closing without a change restores the quote", async (t) => {
   const { dialog, dates, footer } = await visit(t, { saved: draft });
   const link = await footer.locator(book).getAttribute("href");
   await dates.tap();
+  await dialog.locator(book).waitFor();
   await dialog.locator(day(from)).tap();
-  await dialog.locator("[data-editing-check-in]").first().waitFor();
+  await dialog.locator("[data-editing-check-in]").waitFor();
+  assert.ok(await dialog.locator(day(to)).isDisabled());
   assert.equal(await dialog.locator(book).count(), 0);
   await dialog.getByRole("button", { name: "Close availability drawer" }).tap();
   await dialog.waitFor({ state: "hidden" });
   assert.equal(await footer.locator(book).getAttribute("href"), link);
+});
+
+test("keyboard users can edit check-in independently and remove just checkout", async (t) => {
+  const { dialog, quotes } = await visit(t, { width: 1440, path: "/#reserve", saved: draft });
+  const link = await dialog.locator(book).getAttribute("href");
+  const earlier = addDays(from, -1);
+  await dialog.locator(day(earlier) + ":enabled").waitFor();
+  await dialog.locator(day(from)).press("Enter");
+  assert.ok(await dialog.locator(day(to)).isDisabled());
+  assert.equal(await dialog.locator(book).count(), 0);
+  await dialog.locator(day(from)).press("Enter");
+  assert.equal(await dialog.locator(book).getAttribute("href"), link);
+  assert.deepEqual(quotes, ["full-house"]);
+  await dialog.locator(day(from)).press("Enter");
+  await dialog.locator(day(earlier)).press("Enter");
+  const changed = await selection(dialog);
+  assert.deepEqual([changed.get("from"), changed.get("to")], [earlier, to]);
+  await dialog.locator(day(to)).press("Enter");
+  await dialog.locator(day(earlier) + '[data-selected-single="true"]').waitFor();
+  assert.ok(await dialog.locator(day(addDays(to, 1))).isEnabled());
+  assert.equal(await dialog.locator(book).count(), 0);
+  assert.deepEqual(quotes, ["full-house", "full-house"]);
+});
+
+test("cancelling a check-in edit keeps the dates and guests without a separate editing toolbar", async (t) => {
+  const { page, dialog } = await visit(t, { path: "/", saved: { ...draft, guests: 6 } });
+  const arrival = page.getByRole("button", { name: /open check in availability/i });
+  await page.waitForFunction((date) => document.querySelector("#reserve input")?.value === date, from);
+  await arrival.tap();
+  await dialog.locator("[data-editing-check-in]").waitFor();
+  assert.equal(await dialog.locator(book).count(), 0);
+  await dialog.getByRole("button", { name: "Close availability drawer" }).tap();
+  await dialog.waitFor({ state: "hidden" });
+  assert.deepEqual(await page.locator("#reserve input").evaluateAll((els) => els.map(e => e.value)), [from, to]);
+  await arrival.tap();
+  const later = day(addDays(to, 1));
+  await dialog.locator(later + '[data-eligibility="limited"]:disabled').waitFor();
+  assert.equal(await dialog.getByRole("button", { name: "Choose new dates" }).count(), 0);
+  await dialog.locator(day(from)).tap();
+  await dialog.locator(later + ":enabled").waitFor();
+  const params = await selection(dialog);
+  assert.deepEqual([params.get("from"), params.get("to")], [from, to]);
+  assert.equal(await dialog.getByRole("combobox").innerText(), "6 guests");
 });
 
 test("expired reviews do not inherit another stay's dates and Escape has a focus target", async (t) => {
@@ -695,20 +784,18 @@ test("a lone check-in announces its actual action through both date icons", asyn
   assert.match(await selected.getAttribute("aria-label"), /check-in is fixed/i);
 });
 
-test("the drawer shows the arrival minimum and a tentative duration before checkout", async (t) => {
+test("drawer previews keep dates in the footer without an extra row", async (t) => {
   const { dialog } = await visit(t, { path: "/#reserve", width: 1280 });
   await dialog.getByRole("button", { name: /next month/i }).click();
   await dialog.locator(day(from) + ":enabled").click();
-  const prompt = dialog.locator("p").filter({ hasText: /choose check-out.*minimum/i });
-  await prompt.first().waitFor();
-  assert.ok(await prompt.evaluateAll((nodes) => nodes.some((node) => node.clientWidth > 1)));
-  await dialog.locator(day(to) + ":enabled").hover();
-  await dialog.locator("[data-preview-endpoint]").first().waitFor();
-  const preview = dialog.getByText("3 nights", { exact: true });
-  await preview.waitFor();
-  assert.ok(await preview.evaluate((node) => node.getBoundingClientRect().width > 1));
-  await dialog.locator(day(addDays(from, 1))).focus();
-  await dialog.getByText("1 night", { exact: true }).waitFor();
+  const footer = dialog.locator(".booking-drawer-footer");
+  await footer.getByText(/to check-out/).waitFor();
+  const top = (await footer.boundingBox()).y;
+  await dialog.locator(day(to)).hover();
+  await dialog.locator(day(to) + "[data-preview-endpoint]").waitFor();
+  await dialog.locator(day(addDays(from, 4))).focus();
+  await dialog.locator(day(addDays(from, 4)) + "[data-preview-endpoint]").waitFor();
+  assert.equal((await footer.boundingBox()).y, top);
   assert.equal(await dialog.locator(book).count(), 0);
 });
 
@@ -790,6 +877,34 @@ test("preview keeps the quote and each click moves checkout without changing arr
   }
   assert.equal(quotes.length, 3);
 });
+
+for (const width of [390, 820, 1440]) {
+  test("a guest can try a short stay, correct it to an occupied morning and see why a longer stay fails at " + width + "px", async (t) => {
+    const state = { blocked: to, quoteBlocked: to, quoteMinimum: 3 };
+    const { dialog } = await visit(t, { width, path: "/#reserve", state });
+    await dialog.getByRole("button", { name: /next month/i }).click();
+    const pick = async (date) => {
+      const cell = dialog.locator(day(date) + ":enabled");
+      if (width < 768) await cell.tap();
+      else await cell.press("Enter");
+    };
+    await dialog.locator(day(to) + "[data-unavailable]").waitFor();
+    await pick(from);
+    await pick(addDays(from, 1));
+    await dialog.getByRole("alert").filter({ hasText: /at least 3 nights/ }).waitFor();
+    assert.equal(await dialog.getByRole("button", { name: "Retry quote" }).count(), 0);
+    assert.equal(await dialog.locator(book).count(), 0);
+    await pick(to);
+    assert.equal((await selection(dialog)).get("to"), to);
+    const later = addDays(to, 1);
+    assert.equal(await dialog.locator(day(later) + " b").evaluate((e) => getComputedStyle(e).textDecorationLine), "none");
+    await pick(later);
+    await dialog.getByRole("alert").filter({ hasText: /unavailable night/ }).waitFor();
+    assert.equal(await dialog.locator(book).count(), 0);
+    await pick(to);
+    assert.equal((await selection(dialog)).get("from"), from);
+  });
+}
 
 test("paging two months ahead keeps a blocked intervening night in the checkout calculation", async (t) => {
   const state = { blocked: addDays(from, 18), quoteBlocked: addDays(from, 18) };

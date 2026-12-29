@@ -76,8 +76,8 @@ export function StayBooking({ stay: pageStay, children }: StayBookingProps) {
               <p className="text-sm text-muted-foreground">
                 {shownNights > 0 && bookingNightsLabel(shownNights)}
                 {shownNights > 0 && from && !to && " ▪ "}
-                {from && !to && (range.departureHint ?? "Choose check-out.")}
-                {range.editingCheckIn && `${shownNights > 0 ? " ▪ " : ""}Change check-in.`}
+                {from && !to && "Choose check-out."}
+                {range.editingCheckIn && (shownNights > 0 ? " ▪ Change check-in." : "Change check-in.")}
               </p>
               {from && <Button variant="link" className="rounded-(--control-radius) px-0 underline underline-offset-4" onClick={() => { clear(); range.reset(); calendarTitle.current?.focus({ preventScroll: true }); }}>Clear dates</Button>}
             </div>

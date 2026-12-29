@@ -12,7 +12,7 @@ import { BookingSelectField, guestChoices } from "./BookingControls";
 import { useBookingCalendar } from "./useBookingCalendar";
 import { BookingRangeCalendar } from "./BookingRangeCalendar";
 import { BookButton, BookingTotal, PriceBreakdown, PriceDetailsButton } from "./BookingPrice";
-import { bookingDateRangeLabel, bookingNightsLabel } from "./booking-format";
+import { bookingDateRangeLabel } from "./booking-format";
 
 export function SiteBookingDrawer() {
   const { open } = useBookingDrawer();
@@ -25,7 +25,6 @@ export function BookingDrawer({ range }: { range: ReturnType<typeof useBookingCa
   const { capacity, quote, checkout, tooManyGuests, problem } = range;
   const error = problem || quote.error;
   const hasNotices = reviewMessage || storageWarning || tooManyGuests || error;
-  const showPrompt = range.departureHint || range.previewRange;
   const showPrice = !error && !tooManyGuests;
   const [expandedQuote, setExpandedQuote] = useState<string>();
   const detailsTrigger = useRef<HTMLButtonElement>(null);
@@ -56,15 +55,6 @@ export function BookingDrawer({ range }: { range: ReturnType<typeof useBookingCa
             {stay === draft.stay && <BookingRangeCalendar controller={range} numberOfMonths={range.months} />}
           </TabsContent>)}
       </div>
-      {!detailsOpen && showPrompt && (
-        <p className="flex shrink-0 flex-wrap items-baseline justify-end gap-x-2 border-t border-border px-4 py-2 text-right text-sm text-muted-foreground max-[380px]:text-xs sm:gap-x-3 sm:px-8">
-          {range.departureHint && <span aria-hidden="true">{range.departureHint}</span>}
-          {range.previewRange && <>
-            {!range.departureHint && <span>Preview</span>}
-            <span className="border-l border-border pl-2 font-medium text-foreground tabular-nums sm:pl-3">{bookingNightsLabel(range.previewRange.nights)}</span>
-          </>}
-        </p>
-      )}
       <Collapsible open={detailsOpen} onOpenChange={(expanded) => setExpandedQuote(expanded ? quoteKey : undefined)} className="booking-drawer-footer relative z-20 shrink-0 border-t border-border bg-secondary px-4 pt-3 sm:px-8" data-vaul-no-drag>
         {quote.data && <CollapsibleContent className="booking-price-details absolute inset-x-0 bottom-full max-h-[45dvh] overflow-y-auto overscroll-contain rounded-t-[1rem] border-t border-border bg-secondary">
           <div className="px-4 pt-4 pb-5 sm:px-8">
@@ -83,7 +73,7 @@ export function BookingDrawer({ range }: { range: ReturnType<typeof useBookingCa
         </div>}
         <div className="booking-summary grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 min-[380px]:gap-x-3">
           <div className="min-w-0 text-muted-foreground">
-            <p aria-live="polite" className={quote.data ? "flex flex-wrap items-baseline text-xs leading-5 sm:text-sm" : "text-sm"}>
+            <p aria-live="polite" className={quote.data ? "flex flex-wrap items-baseline text-xs leading-6 sm:text-sm" : "text-sm"}>
               {showPrice && quote.data && <BookingTotal quote={quote.data} />}
               {showPrice && !quote.data && (quote.loading ? "Confirming price…" : range.quotePrompt)}
             </p>
@@ -91,7 +81,7 @@ export function BookingDrawer({ range }: { range: ReturnType<typeof useBookingCa
               <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
               <span>{bookingDateRangeLabel(draft.from, draft.to)}</span>
             </p>}
-            {quote.error && <Button variant="link" className="h-8 px-0" onClick={quote.retry}>Retry quote</Button>}
+            {quote.error && !problem && <Button variant="link" className="h-8 px-0" onClick={quote.retry}>Retry quote</Button>}
           </div>
           <div className="flex items-center gap-1.5 min-[380px]:gap-2">
             <Button type="button" variant="link" aria-label="Clear booking selections" disabled={!saved} className="h-11 rounded-(--control-radius) px-1.5 text-xs underline underline-offset-4 sm:h-12 sm:px-3 sm:text-sm" onClick={() => {

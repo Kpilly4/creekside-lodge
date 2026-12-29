@@ -24,7 +24,7 @@ export function PriceDetailsButton({ disabled, buttonRef }: { disabled: boolean;
 
 export function BookingTotal({ quote }: { quote: BookingQuote }) {
   return <>
-    <span className="mr-1.5 font-[family-name:var(--display-font)] text-base text-foreground tabular-nums min-[380px]:text-xl">{bookingMoney(quote.total, quote.currency)}</span>
+    <span className="mr-1.5 font-[family-name:var(--display-font)] text-base text-foreground tabular-nums min-[380px]:text-lg min-[410px]:text-xl">{bookingMoney(quote.total, quote.currency)}</span>
     <span className="whitespace-nowrap">{bookingNightsLabel(quote.nights)}</span>
   </>;
 }

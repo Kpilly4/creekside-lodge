@@ -78,13 +78,12 @@ export function BookingRangeCalendar({ controller, numberOfMonths = 1, className
   const { request, rates, editingCheckIn, previewRange, setPreview } = controller;
   const checkIn = draft.from;
   const editInstructions = editingCheckIn
-    ? (draft.to ? "Choose a new check-in before check-out, or select your original check-in to cancel." : "Choose a new check-in.")
+    ? (draft.to ? `Choose a new check-in for your ${dateLabel(draft.to)} check-out, or select the original check-in to cancel.` : "Choose a new check-in.")
     : undefined;
   const instructions = editInstructions || controller.departureHint || controller.problem || controller.message
-    || "Select check-in and check-out to verify availability, even for dates marked unavailable.";
+    || "Select check-in and check-out. Unavailable dates can be selected, but cannot be booked.";
   return <>
     <p id={instructionsId} aria-live="polite" className="sr-only">{request.loading ? "Loading live availability…" : instructions}</p>
-    {editInstructions && <p aria-hidden="true" className="mb-2 text-sm text-muted-foreground">{editInstructions}</p>}
     {request.data?.partial && <div className="mb-2 flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground">
       <p role="status">Some availability couldn’t be confirmed. A ? marks an unconfirmed night.</p>
       <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={request.retry}>Retry availability</Button>
