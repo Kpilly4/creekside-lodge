@@ -63,6 +63,8 @@ async function visit(t, { width = 390, path = "/stays/full-house", saved, state 
     if (url.pathname === "/api/booking/calendar") {
       if (state.timeout) return route.fulfill({ status: 504, contentType: "text/html", body: "<html>Gateway failure</html>" });
       const params = Object.fromEntries(url.searchParams);
+      assert.ok(params.from >= addDays(today, -31) && params.to <= addDays(today, 730));
+      assert.ok(nightCount(params.from, params.to) <= 100);
       const days = [];
       for (let date = params.from; date <= params.to; date = addDays(date, 1)) {
         if (date === state.gap) continue;
@@ -787,6 +789,18 @@ test("preview keeps the quote and each click moves checkout without changing arr
     assert.deepEqual([params.get("from"), params.get("to")], [from, end]);
   }
   assert.equal(quotes.length, 3);
+});
+
+test("paging two months ahead keeps a blocked intervening night in the checkout calculation", async (t) => {
+  const state = { blocked: addDays(from, 18), quoteBlocked: addDays(from, 18) };
+  const { dialog } = await visit(t, { path: "/#reserve", saved: { ...draft, to: undefined }, state });
+  await dialog.locator(day(to) + ":enabled").waitFor();
+  const next = dialog.getByRole("button", { name: /next month/i });
+  await next.click();
+  await next.click();
+  await dialog.locator(day(addDays(from, 65)) + '[data-eligibility="blocked"]:enabled').tap();
+  await dialog.getByRole("alert").filter({ hasText: /unavailable night/ }).waitFor();
+  assert.equal(await dialog.locator(book).count(), 0);
 });
 
 test("the last two-month view loads the visible preceding month", async (t) => {

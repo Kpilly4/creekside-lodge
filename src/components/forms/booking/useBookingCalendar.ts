@@ -30,15 +30,22 @@ function watchPropertyDay(refresh: () => void) {
   };
 }
 
-function calendarWindow(month: Date, months: number, last: string, arrival?: string) {
+function calendarWindow(month: Date, months: number, today: string, last: string, fixedDate?: string) {
   // DayPicker shifts the final pair back one month to keep both months visible.
   const atEnd = months === 2 && dateKey(month).slice(0, 7) === last.slice(0, 7);
   const firstMonth = month.getMonth() - (atEnd ? 1 : 0);
   const start = dateKey(new Date(month.getFullYear(), firstMonth, 1, 12));
-  const includeArrival = arrival && arrival < start && nightCount(arrival, start) < 30;
-  const from = includeArrival ? arrival : start;
-  const to = [addDays(start, 95), addDays(from, 100), last].sort()[0];
-  return { from, to };
+  // Include the preceding week for checkout-only dates, within the API's 31-day lookback.
+  const lookback = start <= today ? start : addDays(start, -7);
+  // When paging a long stay, keep the fixed endpoint and all 90 possible nights together.
+  const end = addDays(lookback, 100);
+  if (fixedDate && fixedDate >= today && fixedDate < lookback && nightCount(fixedDate, start) <= MAX_STAY_NIGHTS) {
+    return { from: fixedDate, to: [addDays(fixedDate, 100), last].sort()[0] };
+  }
+  if (fixedDate && fixedDate <= last && fixedDate > end && nightCount(start, fixedDate) <= MAX_STAY_NIGHTS + months * 31) {
+    return { from: addDays(fixedDate, -100), to: fixedDate };
+  }
+  return { from: lookback, to: end < last ? end : last };
 }
 
 export function useBookingCalendar(active: boolean) {
@@ -65,7 +72,8 @@ export function useBookingCalendar(active: boolean) {
   }, [draft.from, open, today]);
   const last = lastBookingDate(today);
   const visibleMonths = open ? months : 1;
-  const { from, to } = calendarWindow(month, visibleMonths, last, draft.from);
+  const fixedDate = editingCheckIn ? draft.to : draft.from;
+  const { from, to } = calendarWindow(month, visibleMonths, today, last, fixedDate);
   const request = useCalendar(active ? `/api/booking/calendar?${new URLSearchParams({ stay: draft.stay, from, to })}` : undefined);
   const candidates = request.data?.candidates;
   const partial = request.data?.partial;
