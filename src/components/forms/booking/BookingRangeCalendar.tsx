@@ -49,6 +49,8 @@ function PricedCalendarDay(props: ComponentProps<typeof DayButton>) {
   const details = [
     props["aria-label"] || dateLabel(day),
     unconfirmed && "availability unconfirmed",
+    props.modifiers.limited && "stay restrictions apply",
+    props.modifiers.blocked && "unavailable for this selection",
     unavailable && "unavailable for an overnight stay",
     props.modifiers.no_arrival && "no check-in",
     props.modifiers.no_departure && "no check-out",
@@ -57,8 +59,10 @@ function PricedCalendarDay(props: ComponentProps<typeof DayButton>) {
   const action = dateAction(props.modifiers);
   return <CalendarDayButton {...props}
     data-booking-day={day}
+    data-eligibility={props.modifiers.blocked ? "blocked" : props.modifiers.limited ? "limited" : props.disabled ? "unknown" : "active"}
     data-unavailable={unavailable || undefined}
     data-preview-endpoint={preview_endpoint || undefined}
+    data-invalid-preview={props.modifiers.invalid_preview || undefined}
     data-preview-night={preview_night || undefined}
     data-editing-check-in={range_start && editing_check_in || undefined}
     aria-label={action ? `${details}. ${action}` : details}
@@ -88,10 +92,10 @@ export function BookingRangeCalendar({ controller, numberOfMonths = 1, className
     {request.error ? <div role="alert" className="py-10 text-center"><p>{request.error}</p><Button variant="outline" className="mt-4" onClick={request.retry}>Try Again</Button></div> : <div
       onPointerMove={(event) => {
         if (event.pointerType === "touch" || !checkIn) return;
-        const cell = (event.target as Element).closest<HTMLButtonElement>("[data-booking-day]");
-        const date = cell?.dataset.bookingDay;
+        const cell = (event.target as Element).closest("td")?.querySelector<HTMLButtonElement>("[data-booking-day]");
+        const date = cell?.disabled ? undefined : cell?.dataset.bookingDay;
         setPreview((current) => {
-          if (!date || cell?.disabled) return current?.source === "pointer" ? undefined : current;
+          if (!date) return current?.source === "pointer" ? undefined : current;
           return current?.date === date && current.source === "pointer" ? current : { date, source: "pointer" };
         });
       }}
@@ -121,12 +125,15 @@ export function BookingRangeCalendar({ controller, numberOfMonths = 1, className
       numberOfMonths={numberOfMonths} showOutsideDays={false} components={{ DayButton: PricedCalendarDay }}
       data-invalid-range={!!controller.problem}
       modifiers={{
+        blocked: controller.blocked,
+        limited: controller.limited,
         unavailable: controller.unavailable,
         unconfirmed: controller.unconfirmed,
         no_arrival: controller.noArrival,
         no_departure: controller.noDeparture,
         editing_check_in: editingCheckIn,
         editing_check_out: controller.editingCheckOut,
+        invalid_preview: previewRange?.invalid ? localDate(previewRange.endpoint) : [],
         preview_endpoint: previewRange ? localDate(previewRange.endpoint) : [],
         preview_night: (date) => {
           if (!previewRange) return false;
@@ -140,7 +147,7 @@ export function BookingRangeCalendar({ controller, numberOfMonths = 1, className
         preview_endpoint: "booking-date-preview",
       }}
       className={cn("booking-calendar mx-auto w-full max-w-[22.4rem] bg-transparent p-0 md:max-w-[46.8rem]", className)}
-      classNames={{ months: "relative flex w-full flex-col gap-8 md:flex-row", month: "flex min-w-0 flex-1 flex-col gap-0", day: "group/day relative w-full p-0 text-center", disabled: "text-muted-foreground opacity-40", today: "booking-calendar-today", month_caption: "flex h-10 items-center justify-center", caption_label: "text-[0.8rem] font-medium text-muted-foreground", week: "mt-1 flex w-full" }}
+      classNames={{ months: "relative flex w-full flex-col gap-8 md:flex-row", month: "flex min-w-0 flex-1 flex-col gap-0", day: "group/day relative w-full p-0 text-center", disabled: "booking-date-disabled", today: "booking-calendar-today", month_caption: "flex h-10 items-center justify-center", caption_label: "text-[0.8rem] font-medium text-muted-foreground", week: "mt-1 flex w-full" }}
     /></CalendarRates.Provider>
       <div aria-hidden="true" className="flex flex-wrap justify-center gap-x-5 text-xs text-muted-foreground">
         <span className="booking-arrival-key">No check-in</span>

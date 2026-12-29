@@ -147,11 +147,12 @@ test("Escape after tapping the mobile price details keeps the same checkout", as
   assert.equal(await footer.locator(book).getAttribute("href"), link);
 });
 
-test("Tab reaches Clear, Details and Book after previewing a different night", async (t) => {
+test("Tab reaches Clear, Details and Book after previewing a longer stay", async (t) => {
   const { page, dialog } = await visit(t, { path: "/#reserve", width: 1280, saved: draft });
   await dialog.locator(book).waitFor();
-  await dialog.locator(day(from)).press("ArrowRight");
-  await dialog.getByText("1 night", { exact: true }).waitFor();
+  await dialog.locator(day(addDays(to, 1)) + ":enabled").waitFor();
+  await dialog.locator(day(to)).press("ArrowRight");
+  await dialog.locator("[data-preview-endpoint]").waitFor();
   for (const control of [
     dialog.getByRole("button", { name: "Clear booking selections" }),
     dialog.getByRole("button", { name: "Details", exact: true }),
@@ -160,7 +161,7 @@ test("Tab reaches Clear, Details and Book after previewing a different night", a
     await page.keyboard.press("Tab");
     assert.ok(await control.evaluate((node) => node === document.activeElement));
   }
-  await dialog.getByText("1 night", { exact: true }).waitFor({ state: "hidden" });
+  await dialog.locator("[data-preview-endpoint]").waitFor({ state: "hidden" });
 });
 
 test("desktop Dates returns to the arrival chosen in the second drawer month", async (t) => {
@@ -354,7 +355,8 @@ test("a late cached calendar cannot revoke a successful quote", async (t) => {
   const { dialog, quotes } = await visit(t, { path: "/#reserve", saved: draft, state });
   const confirmed = await dialog.locator(book).getAttribute("href");
   gate.resolve();
-  await dialog.locator(day(blocked) + ":enabled").waitFor();
+  await dialog.locator(day(blocked) + '[data-eligibility="limited"]:enabled').waitFor();
+  assert.equal(await dialog.locator(day(blocked)).getAttribute("data-unavailable"), null);
   assert.equal(await dialog.locator(book).getAttribute("href"), confirmed);
   assert.equal(await dialog.getByRole("alert").count(), 0);
   assert.deepEqual(quotes, ["full-house"]);
@@ -394,12 +396,15 @@ test("desktop announces blocked nights and check-in restrictions without prevent
   const departure = page.locator(day(to));
   assert.match(await departure.getAttribute("aria-label"), /unavailable.*night/i);
   assert.equal(await departure.isEnabled(), true);
-  await departure.focus();
-  await page.keyboard.press("ArrowRight");
-  assert.match(await page.locator(":focus").getAttribute("aria-label"), /no check-in/i);
-  await page.keyboard.press("Enter");
-  await page.getByText(/include an unavailable night/).first().waitFor({ state: "attached" });
+  const closed = page.locator(day(addDays(to, 1)));
+  assert.match(await closed.getAttribute("aria-label"), /no check-in/i);
+  assert.ok(await closed.isEnabled());
+  assert.ok(await page.locator(day(addDays(to, 2))).isEnabled());
+  await departure.press("Enter");
+  await page.locator(day(from) + '[data-selected-single="true"]').waitFor();
   assert.equal(await page.locator(book + ":visible").count(), 0);
+  await departure.press("Enter");
+  await page.locator(book + ":visible").waitFor();
 });
 
 test("a gateway error gives a safe message and usable retry", async (t) => {
@@ -731,12 +736,57 @@ test("a same-day arrival expires when the guest returns after Edmonton midnight"
   assert.equal(await footer.locator(book).count(), 0);
 });
 
-test("a preview of a new checkout keeps the current quote until the guest chooses it", async (t) => {
-  const { dialog } = await visit(t, { width: 1280, path: "/#reserve", saved: draft });
+test("hover previews a blocked stay in red but leaves a valid checkout and quote intact", async (t) => {
+  const blocked = addDays(to, 1);
+  const { page, dialog, quotes } = await visit(t, { width: 1280, path: "/#reserve", saved: draft, state: { blocked } });
   const link = await dialog.locator(book).getAttribute("href");
-  await dialog.locator(day(addDays(to, 1))).hover();
-  await dialog.getByText("4 nights", { exact: true }).waitFor();
+  const checkout = dialog.locator(day(blocked));
+  await dialog.locator(day(blocked) + ":enabled").waitFor();
+  const red = await dialog.evaluate((root) => {
+    const sample = document.createElement("span");
+    sample.style.color = "var(--destructive)";
+    root.append(sample);
+    const color = getComputedStyle(sample).color;
+    sample.remove();
+    return color;
+  });
+  const color = (cell) => cell.evaluate((element) => getComputedStyle(element).color);
+  await checkout.hover();
+  await dialog.locator("[data-preview-endpoint]").waitFor();
+  await delay(200);
+  assert.notEqual(await color(checkout), red);
+
+  for (const date of [addDays(from, 1), addDays(blocked, 1)]) {
+    const cell = dialog.locator(day(date));
+    assert.ok(await cell.isEnabled());
+    const { x, y, width, height } = await cell.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await dialog.locator(day(date) + "[data-invalid-preview]").waitFor();
+    await delay(200);
+    assert.equal(await color(cell), red);
+    if (date > blocked) assert.equal(await color(checkout), red);
+    assert.equal(await dialog.locator(book).getAttribute("href"), link);
+  }
+  await dialog.getByRole("heading").first().hover();
+  await dialog.locator("[data-preview-endpoint]").waitFor({ state: "hidden" });
+  assert.equal(await dialog.locator("[data-invalid-preview]").count(), 0);
+  assert.deepEqual(quotes, ["full-house"]);
+});
+
+test("preview keeps the quote and each click moves checkout without changing arrival", async (t) => {
+  const { dialog, quotes } = await visit(t, { width: 1280, path: "/#reserve", saved: draft });
+  const link = await dialog.locator(book).getAttribute("href");
+  const later = addDays(to, 1);
+  await dialog.locator(day(later) + ":enabled").hover();
+  await dialog.locator("[data-preview-endpoint]").waitFor();
   assert.equal(await dialog.locator(book).getAttribute("href"), link);
+  assert.deepEqual(quotes, ["full-house"]);
+  for (const end of [later, to]) {
+    await dialog.locator(day(end)).click();
+    const params = await selection(dialog);
+    assert.deepEqual([params.get("from"), params.get("to")], [from, end]);
+  }
+  assert.equal(quotes.length, 3);
 });
 
 test("the last two-month view loads the visible preceding month", async (t) => {

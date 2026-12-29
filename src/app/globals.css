@@ -441,12 +441,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   outline-color: currentColor;
 }
 
-.booking-calendar .booking-calendar-day[data-unavailable="true"]:is([data-preview-night="true"], [data-preview-endpoint="true"]) {
+/* Only occupied nights inside the stay and invalid endpoints are red. */
+.booking-calendar .booking-calendar-day[data-unavailable="true"][data-preview-night="true"],
+.booking-calendar .booking-calendar-day[data-invalid-preview="true"] {
   background: color-mix(in srgb, var(--destructive) 12%, var(--background));
   color: var(--destructive);
   outline-color: var(--destructive);
 }
 
+.booking-calendar .booking-calendar-day:disabled:not([data-eligibility="unknown"]) {
+  opacity: 1;
+}
+
+.booking-calendar .booking-date-disabled:has([data-eligibility="unknown"]),
 .booking-calendar .booking-date-unavailable:not([data-selected="true"], .booking-date-preview) {
   opacity: 0.4;
 }

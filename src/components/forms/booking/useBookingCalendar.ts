@@ -114,12 +114,13 @@ export function useBookingCalendar(active: boolean) {
     const minimum = Math.min(...arrivals.map((day) => day.minimumStay));
     return `Choose check-out · ${minimum}-night minimum`;
   }
-  // Preview the same change that tapping the day would commit.
+  // A known date can be previewed even when the stay cannot be selected.
   function previewSelection(endpoint?: string) {
-    if (!endpoint || disabled(localDate(endpoint))) return;
+    if (!endpoint || !choices.known(endpoint)) return;
     const next = selectBookingDate(selection, endpoint);
     if (next.action !== "finish" || !next.from || !next.to) return;
-    return { from: next.from, to: next.to, endpoint, nights: nightCount(next.from, next.to) };
+    const invalid = states.get(endpoint) !== "active";
+    return { from: next.from, to: next.to, endpoint, invalid, nights: nightCount(next.from, next.to) };
   }
   const previewRange = previewSelection(preview?.date);
 
@@ -137,7 +138,7 @@ export function useBookingCalendar(active: boolean) {
       "cancel-edit": editingCheckIn ? "Check-in unchanged." : "Check-out unchanged.",
       clear: "Dates cleared. Choose your check-in date.",
       reopen: "Check-out cleared. Choose a new check-out date.",
-      finish: editingCheckIn ? "Check-in changed. Check-out unchanged." : "Dates selected. Choose another date after check-in to move check-out.",
+      finish: editingCheckIn ? "Check-in changed. Check-out unchanged." : "Dates selected. Choose another available date after check-in to move check-out.",
     };
     setMessage(messages[next.action]);
   }
