@@ -46,6 +46,7 @@ export type HostawayCalendarDay = {
 };
 
 type ListingCalendarOptions = {
+  signal?: AbortSignal;
   startDate: string; // YYYY-MM-DD
   endDate: string;   // YYYY-MM-DD
   /** Seconds to cache for. Kept short — availability changes constantly. */
@@ -67,6 +68,7 @@ export async function getHostawayListingCalendar(
     `/listings/${hostawayId}/calendar`,
     {
       query,
+      signal: options.signal,
       revalidate: options.revalidate ?? DEFAULT_CALENDAR_REVALIDATE_SECONDS,
     },
   );

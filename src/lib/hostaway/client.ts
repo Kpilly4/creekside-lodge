@@ -20,6 +20,7 @@ type CachedToken = {
 };
 
 type HostawayRequestOptions = {
+  signal?: AbortSignal;
   method?: "GET" | "POST" | "PUT" | "DELETE";
   query?: HostawayQuery;
   body?: unknown;
@@ -53,7 +54,7 @@ export async function hostawayRequest<T>(
 ) {
   const config = getHostawayConfig();
   const method = options.method ?? "GET";
-  const token = await getHostawayAccessToken(config);
+  const token = await waitForToken(getHostawayAccessToken(config), options.signal);
   const url = createHostawayUrl(config.baseUrl, path, options.query);
 
   // `cache` and `next.revalidate` are mutually exclusive in Next's fetch.
@@ -64,6 +65,7 @@ export async function hostawayRequest<T>(
 
   const send = (bearer: string) => fetchHostawayWithRetry(url, {
     ...cacheOptions,
+    signal: options.signal,
     method,
     headers: {
       Authorization: `Bearer ${bearer}`,
@@ -82,7 +84,7 @@ export async function hostawayRequest<T>(
     pendingTokenRequest ??= requestFreshAccessToken(config, true).finally(() => {
       pendingTokenRequest = null;
     });
-    response = await send(await pendingTokenRequest);
+    response = await send(await waitForToken(pendingTokenRequest, options.signal));
   }
 
   const request = { method, path, status: response.status };
@@ -100,6 +102,18 @@ export async function hostawayRequest<T>(
 }
 
 /* ---------- Access Token Lifecycle ---------- */
+
+// Token issuance is shared. An individual booking can stop waiting without
+// cancelling the token request for other guests.
+function waitForToken(pending: Promise<string>, signal?: AbortSignal) {
+  if (!signal) return pending;
+  return new Promise<string>((resolve, reject) => {
+    const cancel = () => reject(signal.reason);
+    if (signal.aborted) cancel();
+    else signal.addEventListener("abort", cancel, { once: true });
+    pending.then(resolve, reject).finally(() => signal.removeEventListener("abort", cancel));
+  });
+}
 
 export async function getHostawayAccessToken(config = getHostawayConfig()) {
   if (config.accessToken) {

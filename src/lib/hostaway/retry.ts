@@ -1,3 +1,4 @@
+import { setTimeout as wait } from "node:timers/promises";
 import { HostawayApiError } from "./errors";
 
 /**
@@ -26,7 +27,8 @@ export async function fetchHostawayWithRetry(
       return response;
     }
 
-    await sleep(getHostawayRetryDelay(response, baseDelayMs, attempt));
+    await response.body?.cancel();
+    await wait(getHostawayRetryDelay(response, baseDelayMs, attempt), undefined, { signal: init.signal ?? undefined });
   }
 
   throw new HostawayApiError(

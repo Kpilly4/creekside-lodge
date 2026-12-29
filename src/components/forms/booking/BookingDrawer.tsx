@@ -9,24 +9,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { bookingCapacityMessage, stayNames, type StayKey } from "@/lib/creekside/booking-rules";
 import { useBookingDrawer } from "./BookingProvider";
 import { BookingSelectField, guestChoices } from "./BookingControls";
-import { useSelectionQuote } from "./useAvailability";
 import { useBookingCalendar } from "./useBookingCalendar";
 import { BookingRangeCalendar } from "./BookingRangeCalendar";
 import { BookButton, BookingTotal, PriceBreakdown, PriceDetailsButton } from "./BookingPrice";
 import { bookingDateRangeLabel } from "./booking-format";
 
-type BookingDrawerProps = {
-  pageQuote?: { stay: StayKey; capacity: number; selection: ReturnType<typeof useSelectionQuote>; problem?: string };
-};
-
-export function BookingDrawer({ pageQuote }: BookingDrawerProps) {
-  const { draft, saved, open, update, setOpen, clear, restoreFocus } = useBookingDrawer();
+export function SiteBookingDrawer() {
+  const { open } = useBookingDrawer();
   const range = useBookingCalendar(open);
-  const matchingPageQuote = pageQuote?.stay === draft.stay ? pageQuote : undefined;
-  const capacity = matchingPageQuote?.capacity ?? range.request.data?.candidates[0]?.capacity ?? Infinity;
-  const selection = useSelectionQuote(draft, open && !matchingPageQuote, range.problem, capacity);
-  const { quote, checkout, tooManyGuests } = matchingPageQuote?.selection ?? selection;
-  const problem = range.problem || matchingPageQuote?.problem;
+  return <BookingDrawer range={range} />;
+}
+
+export function BookingDrawer({ range }: { range: ReturnType<typeof useBookingCalendar> }) {
+  const { draft, saved, open, reviewMessage, storageWarning, update, setOpen, clear, restoreFocus } = useBookingDrawer();
+  const { capacity, quote, checkout, tooManyGuests, problem } = range;
+  const error = problem || quote.error;
+  const hasNotices = reviewMessage || storageWarning || tooManyGuests || error;
+  const showPrice = !error && !tooManyGuests;
   const [expandedQuote, setExpandedQuote] = useState<string>();
   const detailsTrigger = useRef<HTMLButtonElement>(null);
   const drawerTitle = useRef<HTMLHeadingElement>(null);
@@ -53,7 +52,7 @@ export function BookingDrawer({ pageQuote }: BookingDrawerProps) {
       </DrawerHeader>
       <div inert={detailsOpen} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2.5 pt-4 [scrollbar-gutter:stable] sm:px-8" data-vaul-no-drag>
           {Object.keys(stayNames).map((stay) => <TabsContent key={stay} value={stay} aria-label={`${stayNames[stay as StayKey]} availability`}>
-            {stay === draft.stay && <BookingRangeCalendar controller={range} />}
+            {stay === draft.stay && <BookingRangeCalendar controller={range} numberOfMonths={range.months} />}
           </TabsContent>)}
       </div>
       <Collapsible open={detailsOpen} onOpenChange={(expanded) => setExpandedQuote(expanded ? quoteKey : undefined)} className="booking-drawer-footer relative z-20 shrink-0 border-t border-border bg-secondary px-4 pt-3 sm:px-8" data-vaul-no-drag>
@@ -66,18 +65,23 @@ export function BookingDrawer({ pageQuote }: BookingDrawerProps) {
             <PriceBreakdown quote={quote.data} />
           </div>
         </CollapsibleContent>}
-        {tooManyGuests && <p className="mb-3 text-sm text-red-800" role="alert">{bookingCapacityMessage(draft.stay, capacity, draft.guests)}</p>}
-        {(problem || quote.error) && <p className="mb-2 text-sm text-destructive" role="alert">{problem || quote.error}</p>}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 min-[380px]:gap-x-3">
+        {hasNotices && <div className="max-h-[max(2.5rem,calc(100dvh-17rem))] overflow-y-auto overscroll-contain text-sm">
+          {error && <p className="mb-2 text-destructive" role="alert">{error}</p>}
+          {tooManyGuests && <p className="mb-3 text-destructive" role="alert">{bookingCapacityMessage(draft.stay, capacity, draft.guests)}</p>}
+          {reviewMessage && <p role="status" className="mb-2">{reviewMessage}</p>}
+          {storageWarning && <p role="status" className="mb-2">{storageWarning}</p>}
+        </div>}
+        <div className="booking-summary grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 min-[380px]:gap-x-3">
           <div className="min-w-0 text-muted-foreground">
-            <p aria-live="polite" className={quote.data ? "h-6 truncate text-xs leading-6 sm:text-sm" : "text-sm"}>
-              {quote.data && !problem ? <BookingTotal quote={quote.data} /> : !problem && !quote.error && !tooManyGuests && (quote.loading ? "Confirming price…" : "Select dates to see a quote. Prices in CAD.")}
+            <p aria-live="polite" className={quote.data ? "flex flex-wrap items-baseline text-xs leading-6 sm:text-sm" : "text-sm"}>
+              {showPrice && quote.data && <BookingTotal quote={quote.data} />}
+              {showPrice && !quote.data && (quote.loading ? "Confirming price…" : range.quotePrompt)}
             </p>
-            {draft.from && <p className="flex h-8 items-center gap-1.5 text-sm">
+            {draft.from && <p className="flex min-h-8 items-center gap-1.5 text-sm">
               <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">{bookingDateRangeLabel(draft.from, draft.to)}</span>
+              <span>{bookingDateRangeLabel(draft.from, draft.to)}</span>
             </p>}
-            {quote.error && <Button variant="link" className="h-8 px-0" onClick={quote.retry}>Retry quote</Button>}
+            {quote.error && !problem && <Button variant="link" className="h-8 px-0" onClick={quote.retry}>Retry quote</Button>}
           </div>
           <div className="flex items-center gap-1.5 min-[380px]:gap-2">
             <Button type="button" variant="link" aria-label="Clear booking selections" disabled={!saved} className="h-11 rounded-(--control-radius) px-1.5 text-xs underline underline-offset-4 sm:h-12 sm:px-3 sm:text-sm" onClick={() => {
@@ -87,7 +91,7 @@ export function BookingDrawer({ pageQuote }: BookingDrawerProps) {
               requestAnimationFrame(() => drawerTitle.current?.focus({ preventScroll: true }));
             }}>Clear</Button>
             <PriceDetailsButton buttonRef={detailsTrigger} disabled={!quote.data || !!problem} />
-            <BookButton checkout={quote.data && !problem && !range.editingCheckIn ? checkout : undefined} />
+            <BookButton stay={draft.stay} checkout={checkout} />
           </div>
         </div>
       </Collapsible>

@@ -53,13 +53,13 @@ export default async function StayPage({ params }: StayPageProps) {
           </div>
           <StayPhotoGallery photos={details.photos} name={option.name} />
           <div className="mt-9 md:mt-12">
-            <StayBooking stay={option.value} capacity={details.guests}>
+            <StayBooking stay={option.value}>
               <StayDetails name={option.name} details={details} highlights={option.amenities} accessNote={option.accessNote} />
             </StayBooking>
           </div>
         </main>
+        <LodgeFooter currentStay={option.value} className="pb-[calc(7rem_+_max(0.75rem,env(safe-area-inset-bottom)))] lg:pb-0" />
       </BookingProvider>
-      <LodgeFooter currentStay={option.value} className="pb-[calc(4.5rem_+_max(0.75rem,env(safe-area-inset-bottom)))] lg:pb-0" />
     </div>
   );
 }

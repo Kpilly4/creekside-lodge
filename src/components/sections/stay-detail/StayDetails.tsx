@@ -41,7 +41,7 @@ function ListingCopy({ text }: { text: string }) {
 function DetailDisclosure({ label, children }: { label: string; children: React.ReactNode }) {
   return <Collapsible className="group/disclosure">
     <CollapsibleTrigger asChild>
-      <Button variant="outline" className="min-h-11 rounded-(--control-radius) border-border px-4 shadow-none">
+      <Button variant="outline" className="h-auto min-h-11 max-w-full rounded-(--control-radius) border-border px-4 whitespace-normal shadow-none">
         {label}<ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-data-[state=open]/disclosure:rotate-180" />
       </Button>
     </CollapsibleTrigger>
@@ -67,7 +67,7 @@ function StayAmenities({ amenities }: { amenities: Details["amenities"] }) {
 
   return <section aria-labelledby="stay-amenities" className={section}>
     <h2 id="stay-amenities" className={heading}>Amenities</h2>
-    <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6">
+    <ul className="mt-5 grid gap-4 @min-[17rem]:grid-cols-2 sm:gap-x-6">
       {featured.map((item) => {
         const Icon = getAmenityIconMatch(item)?.Icon ?? Check;
         return <li key={item} className="flex items-center gap-3"><Icon aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.5} />{item}</li>;
@@ -75,7 +75,7 @@ function StayAmenities({ amenities }: { amenities: Details["amenities"] }) {
     </ul>
     {featured.length < amenities.length && <div className="mt-6">
       <DetailDisclosure label={`All ${amenities.length} amenities`}>
-        <div className="grid grid-cols-2 items-start gap-x-5 gap-y-6 border-t border-border pt-5 lg:gap-x-8">
+        <div className="grid items-start gap-x-5 gap-y-6 border-t border-border pt-5 @min-[19rem]:grid-cols-2 lg:gap-x-8">
           {sorted.map(({ label, Icon, items }) => <section key={label}>
             <h3 className="flex items-center gap-2 text-lg">{Icon && <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.5} />}{label}</h3>
             <ul className="mt-2 space-y-1 text-sm leading-relaxed text-muted-foreground">{items.sort((a, b) => a.localeCompare(b)).map((item) => <li key={item}>{item}</li>)}</ul>
@@ -95,7 +95,7 @@ export function StayDetails({ name, details, highlights, accessNote }: StayDetai
   const { location } = details;
   const address = location.address || location.area;
   const mapQuery = location.coordinates ? `${location.coordinates.lat},${location.coordinates.lng}` : location.address;
-  return <div className="space-y-9">
+  return <div className="@container space-y-9">
     <section aria-labelledby="stay-overview">
       <h2 id="stay-overview" className={`${heading} mb-4`}>About this stay</h2>
       <ListingCopy text={details.overview} />
@@ -116,7 +116,7 @@ export function StayDetails({ name, details, highlights, accessNote }: StayDetai
     </section>
     {details.rooms.length > 0 && <section aria-labelledby="stay-rooms" className={section}>
       <h2 id="stay-rooms" className={heading}>Where you’ll sleep</h2>
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="mt-5 grid gap-3 @min-[16rem]:grid-cols-2 @min-[24rem]:md:grid-cols-3">
         {details.rooms.map(({ label, beds }) => <div key={label} className="min-w-0 rounded-sm border border-border p-4">
           <BedDouble aria-hidden="true" className="mb-3 size-6 text-primary" strokeWidth={1.5} />
           <h3 className="text-lg">{label}</h3>
@@ -127,7 +127,7 @@ export function StayDetails({ name, details, highlights, accessNote }: StayDetai
     {details.amenities.length > 0 && <StayAmenities amenities={details.amenities} />}
     <section aria-labelledby="stay-facts" className={section}>
       <h2 id="stay-facts" className={heading}>Stay details</h2>
-      <dl className="mt-5 flex gap-3 sm:gap-5">
+      <dl className="mt-5 flex flex-col gap-3 @min-[17rem]:flex-row sm:gap-5">
         {facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className="min-w-0 flex-1">
           <dt className="text-sm text-muted-foreground">{label}</dt>
           <dd className="mt-1">{value}</dd>
